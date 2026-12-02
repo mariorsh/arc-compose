@@ -56,6 +56,7 @@ private val notes = listOf(
 
 val OverlayScenes: Map<String, ReferenceScenes.Scene> = mapOf(
 
+
     "split-morph" to ReferenceScenes.Scene { changed ->
         arc.compose.components.ArcSplitButton(if (changed) "Copied" else "Copy page", splitActions, {}, icon = if (changed) ArcIcon.Check else ArcIcon.Copy)
     },
@@ -156,4 +157,10 @@ fun CommandPalettePage() {
 @Composable
 fun NotificationsPage() {
     Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(top = 16.dp), contentAlignment = Alignment.TopCenter) { arc.compose.overlay.ArcNotificationCenter(notes, open = true) }
+}
+
+@Composable
+fun CookiePage(panel: Boolean) {
+    Box(Modifier.fillMaxSize().background(ArcTheme.colors.background))
+    arc.compose.overlay.ArcCookieConsent(if (panel) arc.compose.overlay.ArcCookieMode.Panel else arc.compose.overlay.ArcCookieMode.Bar, {})
 }

@@ -15,6 +15,7 @@ import { useEffect } from "react";
 import { CommandPalette } from "@/registry/components/command-palette/command-palette";
 import { SplitButton } from "@/registry/components/split-button/split-button";
 import { NotificationCenter } from "@/registry/components/notification-center/notification-center";
+import { CookieConsent } from "@/registry/components/cookie-consent/cookie-consent";
 const notes = [
   { id: "1", title: "Deploy finished", description: "Version 2.4 is live in production.", time: "2m", tone: "success" },
   { id: "2", title: "New comment", time: "14m" },
@@ -50,7 +51,9 @@ function DialogOpen() { return <div className="stage" style={{ width: "100vw", h
 function DrawerOpen() { return <div className="stage" style={{ width: "100vw", height: "100vh" }}><Button>Open</Button><Drawer open><DrawerContent title="Filters" description="Narrow the list by status and owner."><p style={note}>Show archived projects too.</p></DrawerContent></Drawer></div>; }
 function Palette() { return <div className="page"><CommandPalette items={commands} onClose={() => {}} /></div>; }
 function Notifications() { return <div className="stage" style={{ width: "100vw", height: "100vh", alignItems: "start", paddingTop: 16, boxSizing: "border-box" }}><NotificationCenter notifications={notes} open onOpenChange={() => {}} /></div>; }
-export const pages = { notifications: Notifications, "dialog-open": DialogOpen, "drawer-open": DrawerOpen, "command-palette": Palette };
+function CookieBar() { try { localStorage.clear(); } catch {} return <CookieConsent storageKey="arc-reference-cookie" />; }
+function CookiePanel() { try { localStorage.clear(); } catch {} return <CookieConsent storageKey="arc-reference-cookie" preferencesOpen onPreferencesOpenChange={() => {}} />; }
+export const pages = { "cookie-bar": CookieBar, "cookie-panel": CookiePanel, notifications: Notifications, "dialog-open": DialogOpen, "drawer-open": DrawerOpen, "command-palette": Palette };
 export const scenes = {
   "split-morph": ({ changed }) => <SplitButton label={changed ? "Copied" : "Copy page"} icon={changed ? <CheckIcon size={16} /> : <Copy size={16} />} actions={splitActions} />,
   "split-menu": () => <div style={{ alignSelf: "start", justifySelf: "end", padding: 12 }}><SplitButton label="Copy page" icon={<Copy size={16} />} actions={splitActions} /></div>,

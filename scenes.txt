@@ -49,3 +49,5 @@ page  command-palette 420 520
 scene split-morph 260 64
 scene split-menu 300 260 press 230 34
 page  notifications 460 620
+page  cookie-bar 720 300
+page  cookie-panel 720 640
