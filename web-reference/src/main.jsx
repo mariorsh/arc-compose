@@ -7,8 +7,9 @@ import * as fields from "./pages/fields";
 import * as display from "./pages/display";
 import * as text from "./pages/text";
 import * as overlays from "./pages/overlays";
+import * as controls from "./pages/controls";
 
-const batches = [pilot, fields, display, text, overlays];
+const batches = [pilot, fields, display, text, overlays, controls];
 const pages = Object.assign({}, ...batches.map(b => b.pages));
 const scenes = Object.assign({}, ...batches.map(b => b.scenes));
 

@@ -228,7 +228,7 @@ private fun Segment(
 }
 
 /** `mask-image: linear-gradient(to right, transparent, #000 start, #000 calc(100% − end), transparent)`. */
-private fun Modifier.edgeFade(scroll: ScrollState, fadePx: Float): Modifier =
+internal fun Modifier.edgeFade(scroll: ScrollState, fadePx: Float): Modifier =
     graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
         .drawWithContent {
             drawContent()
@@ -247,7 +247,7 @@ private fun Modifier.edgeFade(scroll: ScrollState, fadePx: Float): Modifier =
 
 /** `@media (max-width: 380px)`: narrow phones get 10dp of side padding instead of 12. */
 @Composable
-private fun narrowViewport(): Boolean {
+internal fun narrowViewport(): Boolean {
     val size = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
     return size.width > 0 && with(LocalDensity.current) { size.width.toDp() } <= 380.dp
 }

@@ -50,8 +50,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
@@ -232,7 +232,7 @@ fun ArcContextMenu(items: List<ArcMenuItem>, modifier: Modifier = Modifier, open
                 awaitPointerEventScope {
                     while (true) {
                         val e = awaitPointerEvent()
-                        if (e.type == PointerEventType.Press && e.button == PointerButton.Secondary) {
+                        if (e.type == PointerEventType.Press && e.buttons.isSecondaryPressed) {
                             val local = e.changes.first().position
                             point = target?.positionInRoot()?.plus(local) ?: local; generation++
                             e.changes.forEach { it.consume() }

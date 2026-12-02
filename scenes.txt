@@ -51,3 +51,9 @@ scene split-menu 300 260 press 230 34
 page  notifications 460 620
 page  cookie-bar 720 300
 page  cookie-panel 720 640
+page controls 720 640
+scene tabs-switch 600 260
+scene tabs-back 600 260
+scene toggle-single 360 120
+scene toggle-multi 360 120
+scene billing 520 220

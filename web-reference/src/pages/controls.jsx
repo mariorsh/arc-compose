@@ -1,0 +1,59 @@
+import { useState } from "react";
+import { Bold, Italic, Underline, Strikethrough, Code } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/registry/components/tabs/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/registry/components/toggle-group/toggle-group";
+import { BillingToggle, BillingPrice } from "@/registry/components/billing-toggle/billing-toggle";
+
+const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
+const panels = {
+  overview: "A quick look at this week: traffic is up and two deploys shipped.",
+  analytics: "Sessions, conversion and retention, broken down by source. Updated every hour from the warehouse, with the last 90 days kept at full resolution.",
+  reports: "Scheduled exports land here.",
+  notifications: "Choose what reaches your inbox.",
+  settings: "Workspace name, members and billing.",
+};
+const billing = [{ value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly", badge: "Save 20%", activeBadge: "You save $48" }];
+
+function TabsDemo({ value, onValueChange, list = tabList }) {
+  return <Tabs value={value} onValueChange={onValueChange}>
+    <TabsList>{list.map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}</TabsList>
+    {list.map(([v]) => <TabsContent key={v} value={v}>{panels[v]}</TabsContent>)}
+  </Tabs>;
+}
+
+function Format({ size, multiple, value, onValueChange }) {
+  const items = [["bold", Bold], ["italic", Italic], ["underline", Underline], ["strike", Strikethrough], ["code", Code]];
+  return <ToggleGroup type={multiple ? "multiple" : "single"} label="Format" size={size} value={value} onValueChange={onValueChange}>
+    {items.map(([v, I]) => <ToggleGroupItem key={v} value={v} label={v}><I /></ToggleGroupItem>)}
+  </ToggleGroup>;
+}
+
+function Controls() {
+  const [tab, setTab] = useState("overview"), [tab2, setTab2] = useState("settings"), [align, setAlign] = useState("week"), [fmt, setFmt] = useState(["bold", "italic", "code"]), [one, setOne] = useState("italic"), [plan, setPlan] = useState("yearly"), [plan2, setPlan2] = useState("monthly");
+  return <div className="page" style={{ gap: 28 }}>
+    <div style={{ maxWidth: 520 }}><TabsDemo value={tab} onValueChange={setTab} /></div>
+    <div style={{ maxWidth: 300 }}><TabsDemo value={tab2} onValueChange={setTab2} /></div>
+    <div className="row">
+      <ToggleGroup label="Range" value={align} onValueChange={setAlign}>{["Day", "Week", "Month"].map(v => <ToggleGroupItem key={v} value={v.toLowerCase()}>{v}</ToggleGroupItem>)}</ToggleGroup>
+      <Format size="sm" value={one} onValueChange={setOne} />
+      <Format multiple value={fmt} onValueChange={setFmt} />
+    </div>
+    <div className="row" style={{ gap: 16 }}>
+      <BillingToggle value={plan} onValueChange={setPlan} options={billing} />
+      <BillingToggle value={plan2} onValueChange={setPlan2} size="lg" />
+    </div>
+    <BillingPrice amount={19} was={24} period="per month, billed yearly" />
+  </div>;
+}
+
+export const pages = { controls: Controls };
+export const scenes = {
+  "tabs-switch": ({ changed }) => <div style={{ width: 520, minHeight: 200 }}><TabsDemo value={changed ? "analytics" : "overview"} onValueChange={() => {}} /></div>,
+  "tabs-back": ({ changed }) => <div style={{ width: 520, minHeight: 200 }}><TabsDemo value={changed ? "overview" : "analytics"} onValueChange={() => {}} /></div>,
+  "toggle-single": ({ changed }) => <ToggleGroup label="Range" value={changed ? "month" : "day"} onValueChange={() => {}}>{["Day", "Week", "Month"].map(v => <ToggleGroupItem key={v} value={v.toLowerCase()}>{v}</ToggleGroupItem>)}</ToggleGroup>,
+  "toggle-multi": ({ changed }) => <Format multiple value={changed ? ["bold", "italic", "underline"] : ["bold", "underline", "code"]} onValueChange={() => {}} />,
+  "billing": ({ changed }) => <div style={{ display: "flex", flexDirection: "column", gap: 20, alignItems: "flex-start" }}>
+    <BillingToggle value={changed ? "yearly" : "monthly"} onValueChange={() => {}} options={billing} />
+    <BillingPrice amount={changed ? 19 : 24} was={changed ? 24 : undefined} period={changed ? "per month, billed yearly" : "per month"} />
+  </div>,
+};

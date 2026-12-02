@@ -15,7 +15,7 @@ for (const file of walk(registry).filter(f => /\.tsx?$/.test(f))) {
     for (const raw of m[1].split(",")) { const n = raw.trim().split(/\s+as\s+/)[0].replace(/^type\s+/, ""); if (n && !/^type |LucideIcon|LucideProps/.test(raw.trim())) names.add(n); }
 }
 // Icons the gallery and ports use on top of the registry's own imports.
-for (const extra of ["Copy", "Check", "Plus", "ArrowRight", "Eye"]) names.add(extra);
+for (const extra of ["Copy", "Check", "Plus", "ArrowRight", "Eye", "Underline"]) names.add(extra);
 
 const kebab = n => n.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([A-Z])([A-Z][a-z])/g, "$1-$2").replace(/([a-zA-Z])(\d)/g, "$1-$2").toLowerCase();
 const num = v => Number(v ?? 0);
