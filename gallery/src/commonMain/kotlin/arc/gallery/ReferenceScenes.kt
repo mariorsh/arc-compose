@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +38,7 @@ object ReferenceScenes {
     val pages: Map<String, @Composable () -> Unit> = mapOf(
         "gallery" to { GalleryPageForShots() },
         "fields" to { FieldsPage() },
+        "display" to { DisplayPage() },
     )
 
     /** `alignTop` scenes sit at the top of the frame and fill its width, like the web demos that wrap them in a full-width box. */
@@ -74,13 +76,14 @@ object ReferenceScenes {
             var v by remember { mutableStateOf("hunter2secret") }
             ArcPasswordField(v, { v = it }, "Password", Modifier.fillMaxWidth())
         },
-    )
+    ) + DisplayScenes
 
     /** Frames a scene the way the web stage does: centred, or full width at the top. */
     @Composable
     fun Stage(scene: Scene, changed: Boolean) {
         Box(Modifier.fillMaxSize().background(ArcTheme.colors.background), contentAlignment = if (scene.alignTop) Alignment.TopStart else Alignment.Center) {
-            scene.content(changed)
+            // Like the web stage, content taller than the frame overflows it instead of being squeezed.
+            Box(Modifier.wrapContentHeight(align = if (scene.alignTop) Alignment.Top else Alignment.CenterVertically, unbounded = true)) { scene.content(changed) }
         }
     }
 }

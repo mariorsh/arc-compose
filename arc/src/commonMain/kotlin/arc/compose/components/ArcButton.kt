@@ -175,7 +175,8 @@ fun <S> ArcButton(
             .hoverable(source, enabled)
             .clickable(source, indication = null, enabled = enabled, role = Role.Button) { if (!loading) onClick() }
             .defaultMinSize(minHeight = size.height)
-            .padding(horizontal = size.paddingX),
+            // CSS padding sits inside the 1px border.
+            .padding(horizontal = size.paddingX + 1.dp),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalArcContentColor provides contentColor, LocalArcTextStyle provides textStyle) {

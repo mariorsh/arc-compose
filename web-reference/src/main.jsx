@@ -4,8 +4,9 @@ import "../arc-src/foundation.css";
 import "./base.css";
 import * as pilot from "./pages/pilot";
 import * as fields from "./pages/fields";
+import * as display from "./pages/display";
 
-const batches = [pilot, fields];
+const batches = [pilot, fields, display];
 const pages = Object.assign({}, ...batches.map(b => b.pages));
 const scenes = Object.assign({}, ...batches.map(b => b.scenes));
 

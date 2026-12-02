@@ -153,7 +153,7 @@ fun ArcInput(
         Box(
             Modifier.fillMaxWidth().alpha(if (enabled) 1f else .5f).defaultMinSize(minHeight = ArcControlHeight.md)
                 .background(background, FieldShape).border(1.dp, border, FieldShape).hoverable(source, enabled)
-                .padding(horizontal = ArcSpace.s3),
+                .padding(horizontal = ArcSpace.s3 + 1.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             FieldText(
@@ -189,7 +189,7 @@ fun ArcTextarea(
         Box(
             Modifier.fillMaxWidth().alpha(if (enabled) 1f else .6f).defaultMinSize(minHeight = minHeight)
                 .background(if (enabled) colors.surface else colors.surfaceMuted, FieldShape).border(1.dp, border, FieldShape)
-                .hoverable(source, enabled).padding(ArcSpace.s3),
+                .hoverable(source, enabled).padding(ArcSpace.s3 + 1.dp),
         ) {
             FieldText(
                 value, onValueChange, ArcTheme.fonts.body(ArcTextSize.sm).untracked(), placeholder, enabled, source,
@@ -225,7 +225,7 @@ fun ArcSearchField(
         ArcFieldLabel(label)
         Row(
             Modifier.fillMaxWidth().defaultMinSize(minHeight = ArcControlHeight.md).background(colors.surface, FieldShape)
-                .border(1.dp, border, FieldShape).hoverable(shellSource).padding(horizontal = ArcSpace.s3),
+                .border(1.dp, border, FieldShape).hoverable(shellSource).padding(horizontal = ArcSpace.s3 + 1.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ArcSpace.s2),
         ) {
@@ -259,7 +259,8 @@ fun ArcSearchField(
 @Composable
 internal fun GhostIconButton(
     icon: ArcIcon?, size: Dp, iconSize: Dp, description: String, pressedScale: Float, modifier: Modifier = Modifier,
-    selected: Boolean = false, cssRelease: Boolean = false, content: (@Composable (Color) -> Unit)? = null, onClick: () -> Unit,
+    selected: Boolean = false, cssRelease: Boolean = false, pill: Boolean = false, strokeWidth: Float = 2f,
+    content: (@Composable (Color) -> Unit)? = null, onClick: () -> Unit,
 ) {
     val colors = ArcTheme.colors
     val reduced = ArcTheme.reducedMotion
@@ -282,10 +283,10 @@ internal fun GhostIconButton(
     }
     Box(
         modifier.size(size).graphicsLayer { scaleX = scale.value; scaleY = scale.value }
-            .background(bg, RoundedCornerShape(ArcRadius.control)).hoverable(source)
+            .background(bg, if (pill) ArcRadius.pill else RoundedCornerShape(ArcRadius.control)).hoverable(source)
             .clickable(source, indication = null, role = Role.Button, onClick = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
-    ) { if (content != null) content(fg) else if (icon != null) ArcIconView(icon, size = iconSize, color = fg) }
+    ) { if (content != null) content(fg) else if (icon != null) ArcIconView(icon, size = iconSize, color = fg, strokeWidth = strokeWidth) }
 }
 
 /** Port of registry/components/password-field: one eye that a slash draws across, and the value resolves on each toggle. */
@@ -327,7 +328,7 @@ fun ArcPasswordField(
         Row(
             Modifier.fillMaxWidth().defaultMinSize(minHeight = ArcControlHeight.md).background(colors.surface, FieldShape)
                 .border(1.dp, border, FieldShape).hoverable(shellSource)
-                .padding(start = ArcSpace.s3, end = (ArcControlHeight.md - 2.dp - 30.dp) / 2),
+                .padding(start = ArcSpace.s3 + 1.dp, end = (ArcControlHeight.md - 2.dp - 30.dp) / 2 + 1.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FieldText(

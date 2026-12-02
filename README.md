@@ -4,17 +4,18 @@ Port a **Kotlin Multiplatform + Compose Multiplatform** (Android, iOS, desktop) 
 la librería de componentes React con animaciones de Elia Kuratli (MIT). Objetivo: la misma estética y el mismo movimiento,
 verificados frame a frame contra el original.
 
-## Estado (piloto)
+## Estado
 
-| Pieza | Origen web | Estado |
-|---|---|---|
-| Tokens de color (claro/oscuro, 8 acentos, tonos) | `foundation.css` | ✅ conversión OKLCH/OKLab exacta, `color-mix` incluido |
-| Sombras, radios, espaciado, alturas, tipografía (Geist + Inter) | `foundation.css` | ✅ |
-| Tokens de movimiento (easings, springs, `linear()`) | `motion-tokens.ts` | ✅ springs convertidos con la fórmula de Motion |
-| `ArcButton` (4 variantes, 3 tamaños, press, morph de etiqueta, loading) | `components/button` | ✅ |
-| `ArcSwitch` (glide, estiramiento al pulsar, squash) | `components/switch` | ✅ |
-| `ArcSegmentedControl` (highlight compartido, scroll con fades, teclado) | `components/segmented-control` | ✅ |
-| Resto (118 componentes + 22 bloques) | | pendiente |
+Componentes portados (de 121), cada uno comparado frame a frame con el original en escritorio y Android:
+
+| Lote | Componentes |
+|---|---|
+| Piloto | Button, Switch, SegmentedControl |
+| 1 · Formulario y display | Input, Textarea, SearchField, PasswordField, Checkbox, RadioGroup, Progress, Skeleton, Badge, Avatar, AvatarGroup, Breadcrumb, Pagination, Alert, EmptyState |
+
+Base compartida: tokens de color (OKLCH/OKLab exactos), sombras, radios, tipografía (Geist + Inter), tokens de movimiento
+(springs con la fórmula de Motion), 114 iconos Lucide generados desde `lucide-react`, y helpers de presencia
+(`presence`, `PopSwap`, `textSwap`, `iconSwap`, `delayed`, `springWidth`, `rememberPressScale`).
 
 ## Estructura
 

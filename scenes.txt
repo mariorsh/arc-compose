@@ -14,3 +14,13 @@ scene field-error 372 120
 scene field-count 372 200
 scene search-clear 372 90
 scene password-toggle 372 90 press 351 50
+page  display 420 1500
+scene checkbox 200 64
+scene checkbox-mixed 200 64
+scene radio 372 200
+scene progress 372 64
+scene badge-swap 200 48
+scene pagination 372 56
+scene alert-tone 372 110
+scene breadcrumb-add 372 48
+scene avatar-group 260 72
