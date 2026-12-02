@@ -3,6 +3,8 @@ import { Bold, Italic, Underline, Strikethrough, Code } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/registry/components/tabs/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/components/toggle-group/toggle-group";
 import { BillingToggle, BillingPrice } from "@/registry/components/billing-toggle/billing-toggle";
+import { Stepper } from "@/registry/components/stepper/stepper";
+import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
 const panels = {
@@ -43,11 +45,30 @@ function Controls() {
       <BillingToggle value={plan2} onValueChange={setPlan2} size="lg" />
     </div>
     <BillingPrice amount={19} was={24} period="per month, billed yearly" />
+    <div className="row"><CopyButton value="x" label="Copy link" /><CopyButton value="x" label="Copy model id" variant="plain" /><CopyButton value="x" iconOnly /><CopyButton value="x" disabled /></div>
   </div>;
 }
 
-export const pages = { controls: Controls };
+const steps = [{ id: "account", label: "Account", description: "Name and email" }, { id: "team", label: "Team", description: "Invite people" }, { id: "plan", label: "Plan", description: "Pick a tier" }, { id: "done", label: "Launch", description: "Go live" }];
+const stepsErr = steps.map((s, i) => i === 2 ? { ...s, error: "Card was declined. Try another one." } : s);
+function Steps() {
+  return <div className="page" style={{ gap: 32 }}>
+    <div style={{ width: 640 }}><Stepper steps={steps} current={2} /></div>
+    <div style={{ width: 360 }}><Stepper steps={steps} current={1} /></div>
+    <div className="row" style={{ alignItems: "flex-start", gap: 48 }}>
+      <div style={{ width: 260 }}><Stepper steps={stepsErr} current={2} orientation="vertical" /></div>
+      <Stepper steps={steps} current={4} orientation="vertical" compact />
+    </div>
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps };
 export const scenes = {
+  "stepper-next": ({ changed }) => <div style={{ width: 560 }}><Stepper steps={steps} current={changed ? 2 : 1} /></div>,
+  "stepper-jump": ({ changed }) => <div style={{ width: 260 }}><Stepper steps={steps} current={changed ? 3 : 0} orientation="vertical" /></div>,
+  "stepper-error": ({ changed }) => <div style={{ width: 260 }}><Stepper steps={changed ? stepsErr : steps} current={2} orientation="vertical" /></div>,
+  "copy": () => <CopyButton value="arc" label="Copy model id" />,
+  "copy-icon": () => <CopyButton value="arc" iconOnly />,
   "tabs-switch": ({ changed }) => <div style={{ width: 520, minHeight: 200 }}><TabsDemo value={changed ? "analytics" : "overview"} onValueChange={() => {}} /></div>,
   "tabs-back": ({ changed }) => <div style={{ width: 520, minHeight: 200 }}><TabsDemo value={changed ? "overview" : "analytics"} onValueChange={() => {}} /></div>,
   "toggle-single": ({ changed }) => <ToggleGroup label="Range" value={changed ? "month" : "day"} onValueChange={() => {}}>{["Day", "Week", "Month"].map(v => <ToggleGroupItem key={v} value={v.toLowerCase()}>{v}</ToggleGroupItem>)}</ToggleGroup>,

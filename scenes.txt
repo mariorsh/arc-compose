@@ -57,3 +57,9 @@ scene tabs-back 600 260
 scene toggle-single 360 120
 scene toggle-multi 360 120
 scene billing 520 220
+scene copy 300 120 press 150 60
+scene copy-icon 200 120 press 100 60
+page stepper 720 560
+scene stepper-next 640 160
+scene stepper-jump 340 360
+scene stepper-error 340 360

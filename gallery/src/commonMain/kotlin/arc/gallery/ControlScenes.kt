@@ -23,6 +23,12 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcStep
+import arc.compose.components.ArcStepper
+import arc.compose.components.ArcStepperOrientation
+import arc.compose.components.ArcCopyButton
+import arc.compose.components.ArcCopyVariant
+import androidx.compose.foundation.layout.Row
 import arc.compose.components.ArcTabs
 import arc.compose.components.ArcToggleGroup
 import arc.compose.components.ArcToggleGroupMultiple
@@ -73,10 +79,36 @@ fun ControlsPage() {
             ArcBillingToggle(plan2, { plan2 = it }, size = ArcBillingSize.Lg)
         }
         ArcBillingPrice(19.0, was = 24.0, period = "per month, billed yearly")
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            ArcCopyButton("x", label = "Copy link", copy = { true })
+            ArcCopyButton("x", label = "Copy model id", variant = ArcCopyVariant.Plain, copy = { true })
+            ArcCopyButton("x", iconOnly = true, copy = { true })
+            ArcCopyButton("x", disabled = true, copy = { true })
+        }
+    }
+}
+
+private val steps = listOf(ArcStep("account", "Account", "Name and email"), ArcStep("team", "Team", "Invite people"), ArcStep("plan", "Plan", "Pick a tier"), ArcStep("done", "Launch", "Go live"))
+private val stepsErr = steps.mapIndexed { i, s -> if (i == 2) s.copy(error = "Card was declined. Try another one.") else s }
+
+@Composable
+fun StepperPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
+        ArcStepper(steps, 2, Modifier.width(640.dp))
+        ArcStepper(steps, 1, Modifier.width(360.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
+            ArcStepper(stepsErr, 2, Modifier.width(260.dp), orientation = ArcStepperOrientation.Vertical)
+            ArcStepper(steps, 4, orientation = ArcStepperOrientation.Vertical, compact = true)
+        }
     }
 }
 
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "stepper-next" to ReferenceScenes.Scene { changed -> ArcStepper(steps, if (changed) 2 else 1, Modifier.width(560.dp)) },
+    "stepper-jump" to ReferenceScenes.Scene { changed -> ArcStepper(steps, if (changed) 3 else 0, Modifier.width(260.dp), orientation = ArcStepperOrientation.Vertical) },
+    "stepper-error" to ReferenceScenes.Scene { changed -> ArcStepper(if (changed) stepsErr else steps, 2, Modifier.width(260.dp), orientation = ArcStepperOrientation.Vertical) },
+    "copy" to ReferenceScenes.Scene { ArcCopyButton("arc", label = "Copy model id", copy = { true }) },
+    "copy-icon" to ReferenceScenes.Scene { ArcCopyButton("arc", iconOnly = true, copy = { true }) },
     "tabs-switch" to ReferenceScenes.Scene { changed -> TabsDemo(if (changed) "analytics" else "overview", {}, Modifier.width(520.dp).heightIn(min = 200.dp)) },
     "tabs-back" to ReferenceScenes.Scene { changed -> TabsDemo(if (changed) "overview" else "analytics", {}, Modifier.width(520.dp).heightIn(min = 200.dp)) },
     "toggle-single" to ReferenceScenes.Scene { changed -> ArcToggleGroup(ranges, if (changed) "month" else "day", {}) },
