@@ -123,3 +123,16 @@ fun DrawerOpenPage() {
         ArcText("Show archived projects too.", style = note(), color = ArcTheme.colors.textSecondary)
     }
 }
+
+@Composable
+fun CommandPalettePage() {
+    val commands = listOf(
+        arc.compose.overlay.ArcCommandItem("new", "New project", "Start from a template", "Projects", icon = ArcIcon.Plus, shortcut = "⌘ N"),
+        arc.compose.overlay.ArcCommandItem("search", "Search projects", group = "Projects", icon = ArcIcon.Search, shortcut = "⌘ P"),
+        arc.compose.overlay.ArcCommandItem("invite", "Invite teammates", "Share access", "Team", icon = ArcIcon.Users),
+        arc.compose.overlay.ArcCommandItem("theme", "Toggle dark mode", group = "Preferences", icon = ArcIcon.Moon, shortcut = "Shift+D"),
+        arc.compose.overlay.ArcCommandItem("settings", "Open settings", group = "Preferences", icon = ArcIcon.Settings),
+        arc.compose.overlay.ArcCommandItem("logout", "Log out", group = "Account", icon = ArcIcon.LogOut),
+    )
+    Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) { arc.compose.overlay.ArcCommandPalette(commands, onClose = {}) }
+}

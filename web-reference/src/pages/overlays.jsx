@@ -12,6 +12,16 @@ import { Drawer, DrawerContent } from "@/registry/components/drawer/drawer";
 import { BottomSheet } from "@/registry/components/bottom-sheet/bottom-sheet";
 import { ToastStackProvider, ToastStack, useToastStack } from "@/registry/components/toast-stack/toast-stack";
 import { useEffect } from "react";
+import { CommandPalette } from "@/registry/components/command-palette/command-palette";
+import { Plus, Settings, Users, Moon, LogOut, Search as SearchIcon } from "lucide-react";
+const commands = [
+  { id: "new", label: "New project", description: "Start from a template", group: "Projects", icon: <Plus />, shortcut: "⌘ N" },
+  { id: "search", label: "Search projects", group: "Projects", icon: <SearchIcon />, shortcut: "⌘ P" },
+  { id: "invite", label: "Invite teammates", description: "Share access", group: "Team", icon: <Users /> },
+  { id: "theme", label: "Toggle dark mode", group: "Preferences", icon: <Moon />, shortcut: "Shift+D" },
+  { id: "settings", label: "Open settings", group: "Preferences", icon: <Settings /> },
+  { id: "logout", label: "Log out", group: "Account", icon: <LogOut /> },
+];
 
 function StackDemo({ changed }) {
   const api = useToastStack();
@@ -28,7 +38,8 @@ const note = { margin: 0, fontSize: 14, lineHeight: 1.4, color: "var(--text-seco
 // The dialog is compared open, at rest: Chrome stalls frames for it under virtual time, so its motion is not sampled.
 function DialogOpen() { return <div className="stage" style={{ width: "100vw", height: "100vh" }}><Button>Open</Button><Dialog open><DialogContent title="Delete project" description="This permanently removes the project and its files."><p style={note}>Type the project name to confirm.</p></DialogContent></Dialog></div>; }
 function DrawerOpen() { return <div className="stage" style={{ width: "100vw", height: "100vh" }}><Button>Open</Button><Drawer open><DrawerContent title="Filters" description="Narrow the list by status and owner."><p style={note}>Show archived projects too.</p></DrawerContent></Drawer></div>; }
-export const pages = { "dialog-open": DialogOpen, "drawer-open": DrawerOpen };
+function Palette() { return <div className="page"><CommandPalette items={commands} onClose={() => {}} /></div>; }
+export const pages = { "dialog-open": DialogOpen, "drawer-open": DrawerOpen, "command-palette": Palette };
 export const scenes = {
   "toast-stack": ({ changed }) => <ToastStackProvider><StackDemo changed={changed} /></ToastStackProvider>,
   "bottom-sheet": ({ changed }) => <><Button>Open</Button><BottomSheet open={changed} onOpenChange={() => {}} title="Share" description="Send this project to your team."><p style={note}>Anyone with the link can view it.</p></BottomSheet></>,

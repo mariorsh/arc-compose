@@ -45,3 +45,4 @@ scene toast 420 140
 page  drawer-open 420 640
 scene bottom-sheet 420 640
 scene toast-stack 420 320
+page  command-palette 420 520

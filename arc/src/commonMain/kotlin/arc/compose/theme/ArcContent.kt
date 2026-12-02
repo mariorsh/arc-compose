@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.isSpecified
 import kotlin.math.roundToInt
@@ -31,6 +32,16 @@ val LocalArcTextStyle = compositionLocalOf { TextStyle.Default }
 @Composable
 fun ArcText(
     text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalArcTextStyle.current,
+    color: Color = Color.Unspecified,
+    maxLines: Int = Int.MAX_VALUE,
+) = ArcText(AnnotatedString(text), modifier, style, color, maxLines)
+
+/** [ArcText] for styled runs, such as matched letters in medium weight. */
+@Composable
+fun ArcText(
+    text: AnnotatedString,
     modifier: Modifier = Modifier,
     style: TextStyle = LocalArcTextStyle.current,
     color: Color = Color.Unspecified,
