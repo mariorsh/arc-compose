@@ -133,3 +133,14 @@ fun SegmentedSection() = Section("Segmented control") {
         tab, { tab = it }, Modifier.widthIn(max = 300.dp),
     )
 }
+
+/** The gallery without its theme controls, at the layout the renderers and the web reference share. */
+@Composable
+fun GalleryPageForShots() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+            ArcText("Arc for Compose", style = ArcTheme.fonts.display(ArcTextSize.xxl))
+            ButtonSection(); SwitchSection(); SegmentedSection()
+        }
+    }
+}

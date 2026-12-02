@@ -22,6 +22,15 @@ kotlin {
         }
         if (hasAndroidSdk) {
             androidMain.dependencies { implementation("androidx.activity:activity-compose:1.10.1") }
+            // Renders the gallery on Android's real graphics stack (hwui/Skia) on the JVM, no emulator needed.
+            val androidUnitTest by getting {
+                dependencies {
+                    implementation("junit:junit:4.13.2")
+                    implementation("org.robolectric:robolectric:4.18.1")
+                    implementation("androidx.compose.ui:ui-test-junit4:1.9.5")
+                    implementation("androidx.compose.ui:ui-test-manifest:1.9.5")
+                }
+            }
         }
     }
 }
@@ -63,6 +72,15 @@ if (hasAndroidSdk) {
         compileOptions {
             sourceCompatibility = JavaVersion.VERSION_17
             targetCompatibility = JavaVersion.VERSION_17
+        }
+        testOptions.unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.systemProperty("robolectric.graphicsMode", "NATIVE")
+                it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+                it.systemProperty("arc.shotsDir", layout.buildDirectory.dir("shots-android").get().asFile.absolutePath)
+                it.maxHeapSize = "3g"
+            }
         }
     }
 }

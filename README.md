@@ -42,6 +42,7 @@ ArcTheme(dark = false, accent = ArcAccent.Violet) {
 ./gradlew :gallery:run                  # galería de escritorio
 ./gradlew :gallery:installDebug         # galería Android (requiere Android SDK)
 ./gradlew :gallery:renderShots          # capturas + tiras de animación en gallery/build/shots
+./gradlew :gallery:testDebugUnitTest    # las mismas capturas con el renderizador de Android (Robolectric), en gallery/build/shots-android
 ```
 
 Comparación con el original:

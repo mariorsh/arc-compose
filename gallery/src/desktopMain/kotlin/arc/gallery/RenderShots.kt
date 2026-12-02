@@ -82,14 +82,7 @@ fun main(args: Array<String>) {
 }
 
 @Composable
-private fun GalleryPage(dark: Boolean) = ArcTheme(dark = dark, reducedMotion = false) {
-    Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
-        androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(32.dp)) {
-            ArcText("Arc for Compose", style = ArcTheme.fonts.display(arc.compose.theme.ArcTextSize.xxl))
-            ButtonSection(); SwitchSection(); SegmentedSection()
-        }
-    }
-}
+private fun GalleryPage(dark: Boolean) = ArcTheme(dark = dark, reducedMotion = false) { GalleryPageForShots() }
 
 @OptIn(ExperimentalComposeUiApi::class)
 private fun scene(widthDp: Int, heightDp: Int, content: @Composable () -> Unit) =
