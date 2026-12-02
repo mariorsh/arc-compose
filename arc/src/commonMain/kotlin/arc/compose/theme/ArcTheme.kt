@@ -119,8 +119,7 @@ fun ArcTheme(
         LocalArcShadows provides if (dark) ArcDarkShadows else ArcLightShadows,
         LocalArcFonts provides rememberArcFonts(),
         LocalArcReducedMotion provides reducedMotion,
-        content = content,
-    )
+    ) { arc.compose.overlay.OverlayHostProvider(content) }
 }
 
 internal val Dp.half: Dp get() = this / 2

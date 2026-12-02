@@ -260,6 +260,7 @@ fun ArcSearchField(
 internal fun GhostIconButton(
     icon: ArcIcon?, size: Dp, iconSize: Dp, description: String, pressedScale: Float, modifier: Modifier = Modifier,
     selected: Boolean = false, cssRelease: Boolean = false, pill: Boolean = false, strokeWidth: Float = 2f,
+    bordered: Boolean = false, restBackground: Color? = null, restColor: Color? = null,
     content: (@Composable (Color) -> Unit)? = null, onClick: () -> Unit,
 ) {
     val colors = ArcTheme.colors
@@ -267,8 +268,8 @@ internal fun GhostIconButton(
     val source = remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     val pressed by source.collectIsPressedAsState()
-    val bg by animateColorAsState(if (hovered) colors.surfaceMuted else colors.surfaceMuted.copy(alpha = 0f), if (reduced) snap() else ArcMotion.tween(ArcMotion.Duration.fast))
-    val fg by animateColorAsState(if (hovered || selected) colors.foreground else colors.textMuted, if (reduced) snap() else ArcMotion.tween(ArcMotion.Duration.fast))
+    val bg by animateColorAsState(if (hovered) colors.surfaceMuted else restBackground ?: colors.surfaceMuted.copy(alpha = 0f), if (reduced) snap() else ArcMotion.tween(ArcMotion.Duration.fast))
+    val fg by animateColorAsState(if (hovered || selected) colors.foreground else restColor ?: colors.textMuted, if (reduced) snap() else ArcMotion.tween(ArcMotion.Duration.fast))
     val scale = remember { Animatable(1f) }
     LaunchedEffect(source, reduced) {
         source.interactions.collect {
@@ -283,7 +284,9 @@ internal fun GhostIconButton(
     }
     Box(
         modifier.size(size).graphicsLayer { scaleX = scale.value; scaleY = scale.value }
-            .background(bg, if (pill) ArcRadius.pill else RoundedCornerShape(ArcRadius.control)).hoverable(source)
+            .background(bg, if (pill) ArcRadius.pill else RoundedCornerShape(ArcRadius.control))
+            .then(if (bordered) Modifier.border(1.dp, colors.border, if (pill) ArcRadius.pill else RoundedCornerShape(ArcRadius.control)) else Modifier)
+            .hoverable(source)
             .clickable(source, indication = null, role = Role.Button, onClick = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) { if (content != null) content(fg) else if (icon != null) ArcIconView(icon, size = iconSize, color = fg, strokeWidth = strokeWidth) }

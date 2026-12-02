@@ -12,6 +12,7 @@ Componentes portados (de 121), cada uno comparado frame a frame con el original 
 |---|---|
 | Piloto | Button, Switch, SegmentedControl |
 | 1 · Formulario y display | Input, Textarea, SearchField, PasswordField, Checkbox, RadioGroup, Progress, Skeleton, Badge, Avatar, AvatarGroup, Breadcrumb, Pagination, Alert, EmptyState |
+| 3 · Overlays | Popover, Tooltip, Dialog, DropdownMenu, Select |
 | 2 · Texto animado | TextReveal, TextMorph, InViewTitle (5 variantes), AnimatedCounter, MetricCard, TextShimmer, SlotText, ExpandableText, Countdown |
 
 Base compartida: tokens de color (OKLCH/OKLab exactos), sombras, radios, tipografía (Geist + Inter), tokens de movimiento
@@ -77,6 +78,13 @@ Sin Android SDK (sin `sdk.dir` en `local.properties` ni `ANDROID_HOME`) los targ
 | Botón: morph y loading, por frame | 0,6–1,9 % | 0,7–1,7 % |
 
 Lo que queda es casi todo antialiasing de texto. Capturas en `docs/comparison/` (escritorio) y `docs/comparison/android/`.
+
+## Overlays
+
+Los overlays se pintan en un *host* propio dentro de la misma ventana (como un portal de Radix), que `ArcTheme` instala:
+así el `backdrop-filter: blur(7px)` del diálogo se reproduce exactamente desenfocando la página, aparecen en las capturas
+de todas las plataformas, y se posicionan con las reglas de Radix (lado, alineación, offset, padding de colisión y
+volteo). Los triggers se abren en *pointerdown* con ratón y en *click* con el dedo, como Radix.
 
 ## Tipografía
 

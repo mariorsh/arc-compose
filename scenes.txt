@@ -34,3 +34,8 @@ scene slot-text 260 64
 scene metric-card 372 220
 scene expandable 372 200
 scene countdown-done 372 120
+scene popover 372 260
+scene tooltip 260 160 hover 130 120
+page  dialog-open 420 420
+scene dropdown 372 300 press 300 42
+scene select 372 340 press 186 74

@@ -49,7 +49,7 @@ import arc.compose.motion.presence
 import arc.compose.motion.springWidth
 import arc.compose.theme.ArcText
 import arc.compose.theme.ArcTheme
-import kotlinx.coroutines.delay
+import arc.compose.motion.frameDelay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -91,7 +91,7 @@ fun ArcTextShimmer(text: String, style: TextStyle, modifier: Modifier = Modifier
         var wait = if (sweep.value > 0f) 0L else 120L
         while (true) {
             if (sweep.value >= 1f) sweep.snapTo(0f)
-            delay(wait)
+            frameDelay(wait)
             sweep.animateTo(1f, tween((durationSeconds * 1000 * (1f - sweep.value)).toInt(), easing = LinearEasing))
             wait = (durationSeconds * 320).toLong()
         }

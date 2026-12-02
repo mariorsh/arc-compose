@@ -188,7 +188,7 @@ private fun Modifier.pulse(index: Int): Modifier {
     if (ArcTheme.reducedMotion) return this
     val anim = remember { Animatable(1f) }
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(index * 90L)
+        arc.compose.motion.frameDelay(index * 90L)
         repeat(11) {
             anim.animateTo(1f, keyframes {
                 durationMillis = 1800
