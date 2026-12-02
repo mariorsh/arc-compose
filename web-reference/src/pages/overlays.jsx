@@ -10,6 +10,15 @@ import { ContextMenu } from "@/registry/components/context-menu/context-menu";
 import Toast from "@/registry/components/toast/toast";
 import { Drawer, DrawerContent } from "@/registry/components/drawer/drawer";
 import { BottomSheet } from "@/registry/components/bottom-sheet/bottom-sheet";
+import { ToastStackProvider, ToastStack, useToastStack } from "@/registry/components/toast-stack/toast-stack";
+import { useEffect } from "react";
+
+function StackDemo({ changed }) {
+  const api = useToastStack();
+  useEffect(() => { api.toast({ type: "success", title: "Deployed to production", description: "Version 2.4 is live.", duration: Infinity }); api.toast({ type: "info", title: "New comment", description: "Ada replied to your note.", duration: Infinity }); }, []);
+  useEffect(() => { if (changed) api.toast({ type: "loading", title: "Uploading files", description: "3 of 12 done." }); }, [changed]);
+  return <ToastStack />;
+}
 
 const menuItems = [{ label: "Rename", icon: <Pencil size={16} /> }, { label: "Duplicate", icon: <Copy size={16} /> }, { label: "Archive", icon: <Archive size={16} /> }, { label: "Delete", icon: <Trash2 size={16} />, destructive: true, separatorBefore: true }];
 const regions = [{ value: "eu", label: "Europe (Frankfurt)" }, { value: "us", label: "United States (Virginia)" }, { value: "ap", label: "Asia Pacific (Tokyo)" }, { value: "sa", label: "South America (São Paulo)", disabled: true }];
@@ -21,6 +30,7 @@ function DialogOpen() { return <div className="stage" style={{ width: "100vw", h
 function DrawerOpen() { return <div className="stage" style={{ width: "100vw", height: "100vh" }}><Button>Open</Button><Drawer open><DrawerContent title="Filters" description="Narrow the list by status and owner."><p style={note}>Show archived projects too.</p></DrawerContent></Drawer></div>; }
 export const pages = { "dialog-open": DialogOpen, "drawer-open": DrawerOpen };
 export const scenes = {
+  "toast-stack": ({ changed }) => <ToastStackProvider><StackDemo changed={changed} /></ToastStackProvider>,
   "bottom-sheet": ({ changed }) => <><Button>Open</Button><BottomSheet open={changed} onOpenChange={() => {}} title="Share" description="Send this project to your team."><p style={note}>Anyone with the link can view it.</p></BottomSheet></>,
   toast: ({ changed }) => <div style={{ width: "100%", padding: 24, boxSizing: "border-box" }}><Toast open={changed} title="Changes saved" description="Your profile is up to date." duration={0} /></div>,
   "hover-card": () => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24 }}><HoverCard openDelay={100} content={<HoverCardProfile name="Ada Lovelace" role="Analyst" bio="Writes the first algorithms meant for a machine." stats={[{ label: "Notes", value: 12 }, { label: "Followers", value: "2.4k" }]} />}><button type="button" style={{ font: "inherit", fontSize: 14, fontWeight: 500, background: "none", border: 0, padding: "4px 2px", color: "var(--accent-strong)" }}>@ada</button></HoverCard></div>,

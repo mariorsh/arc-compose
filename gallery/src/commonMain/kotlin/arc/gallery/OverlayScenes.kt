@@ -46,6 +46,15 @@ private val regions = listOf(
 )
 
 val OverlayScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "toast-stack" to ReferenceScenes.Scene(alignTop = true) { changed ->
+        val stack = arc.compose.overlay.rememberToastStack()
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            stack.toast("Deployed to production", arc.compose.overlay.ArcToastType.Success, "Version 2.4 is live.", duration = Long.MAX_VALUE)
+            stack.toast("New comment", arc.compose.overlay.ArcToastType.Info, "Ada replied to your note.", duration = Long.MAX_VALUE)
+        }
+        androidx.compose.runtime.LaunchedEffect(changed) { if (changed) stack.toast("Uploading files", arc.compose.overlay.ArcToastType.Loading, "3 of 12 done.") }
+        Box(Modifier.fillMaxWidth().height(320.dp)) { arc.compose.overlay.ArcToastStack(stack) }
+    },
     "bottom-sheet" to ReferenceScenes.Scene(alignTop = true) { changed ->
         Box(Modifier.fillMaxWidth().height(640.dp), contentAlignment = Alignment.Center) { ArcButton("Open", {}) }
         arc.compose.overlay.ArcBottomSheet(changed, {}, "Share", description = "Send this project to your team.") {
