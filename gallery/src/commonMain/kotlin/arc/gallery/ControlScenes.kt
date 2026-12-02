@@ -23,6 +23,10 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcSlider
+import arc.compose.components.ArcRangeSlider
+import arc.compose.components.ArcSliderMark
+import arc.compose.components.formatEnUs
 import arc.compose.components.ArcStep
 import arc.compose.components.ArcStepper
 import arc.compose.components.ArcStepperOrientation
@@ -103,7 +107,25 @@ fun StepperPage() {
     }
 }
 
+private val money: (Float) -> String = { "\$" + formatEnUs(it, 0) }
+
+@Composable
+fun SliderPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background)) { Column(Modifier.width(420.dp).padding(24.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
+        var a by remember { mutableStateOf(40f) }
+        ArcSlider("Volume", a, { a = it })
+        var b by remember { mutableStateOf(200f to 800f) }
+        ArcRangeSlider("Price", b, { b = it }, min = 0f, max = 1000f, step = 10f, format = money, marks = listOf(250f, 500f, 750f).map { ArcSliderMark(it) })
+        var c by remember { mutableStateOf(50f) }
+        ArcSlider("Quality", c, { c = it }, step = 25f, marks = listOf(ArcSliderMark(0f, "Low"), ArcSliderMark(25f, "25"), ArcSliderMark(50f, "Medium"), ArcSliderMark(75f, "75"), ArcSliderMark(100f, "High")))
+        ArcSlider("Disabled", 30f, {}, disabled = true)
+    } }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "slider-set" to ReferenceScenes.Scene { changed -> ArcSlider("Volume", if (changed) 80f else 20f, {}, Modifier.width(320.dp)) },
+    "slider-press" to ReferenceScenes.Scene { var v by remember { mutableStateOf(20f) }; ArcSlider("Volume", v, { v = it }, Modifier.width(320.dp)) },
+    "slider-roll" to ReferenceScenes.Scene { changed -> ArcRangeSlider("Price", if (changed) 1000f to 2400f else 950f to 2600f, {}, Modifier.width(320.dp), min = 0f, max = 5000f, step = 50f, format = money) },
     "stepper-next" to ReferenceScenes.Scene { changed -> ArcStepper(steps, if (changed) 2 else 1, Modifier.width(560.dp)) },
     "stepper-jump" to ReferenceScenes.Scene { changed -> ArcStepper(steps, if (changed) 3 else 0, Modifier.width(260.dp), orientation = ArcStepperOrientation.Vertical) },
     "stepper-error" to ReferenceScenes.Scene { changed -> ArcStepper(if (changed) stepsErr else steps, 2, Modifier.width(260.dp), orientation = ArcStepperOrientation.Vertical) },

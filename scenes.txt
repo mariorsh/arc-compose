@@ -63,3 +63,7 @@ page stepper 720 560
 scene stepper-next 640 160
 scene stepper-jump 340 360
 scene stepper-error 340 360
+page slider 720 460
+scene slider-set 400 140
+scene slider-press 400 140 press 275 80
+scene slider-roll 400 140

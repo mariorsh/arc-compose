@@ -4,6 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/registry/components/
 import { ToggleGroup, ToggleGroupItem } from "@/registry/components/toggle-group/toggle-group";
 import { BillingToggle, BillingPrice } from "@/registry/components/billing-toggle/billing-toggle";
 import { Stepper } from "@/registry/components/stepper/stepper";
+import { Slider } from "@/registry/components/slider/slider";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -62,8 +63,22 @@ function Steps() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps };
+const money = v => `$${v.toLocaleString("en-US")}`;
+function Sliders() {
+  const [a, setA] = useState(40), [b, setB] = useState([200, 800]), [c, setC] = useState(50);
+  return <div className="page" style={{ gap: 32, width: 420 }}>
+    <Slider label="Volume" value={a} onValueChange={setA} />
+    <Slider label="Price" value={b} onValueChange={setB} min={0} max={1000} step={10} format={money} marks={[250, 500, 750]} />
+    <Slider label="Quality" value={c} onValueChange={setC} step={25} marks={[{ value: 0, label: "Low" }, { value: 25, label: "25" }, { value: 50, label: "Medium" }, { value: 75, label: "75" }, { value: 100, label: "High" }]} />
+    <Slider label="Disabled" defaultValue={30} disabled />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders };
 export const scenes = {
+  "slider-set": ({ changed }) => <div style={{ width: 320 }}><Slider label="Volume" value={changed ? 80 : 20} onValueChange={() => {}} /></div>,
+  "slider-press": () => { const [v, setV] = useState(20); return <div style={{ width: 320 }}><Slider label="Volume" value={v} onValueChange={setV} /></div>; },
+  "slider-roll": ({ changed }) => <div style={{ width: 320 }}><Slider label="Price" value={changed ? [1000, 2400] : [950, 2600]} onValueChange={() => {}} min={0} max={5000} step={50} format={money} /></div>,
   "stepper-next": ({ changed }) => <div style={{ width: 560 }}><Stepper steps={steps} current={changed ? 2 : 1} /></div>,
   "stepper-jump": ({ changed }) => <div style={{ width: 260 }}><Stepper steps={steps} current={changed ? 3 : 0} orientation="vertical" /></div>,
   "stepper-error": ({ changed }) => <div style={{ width: 260 }}><Stepper steps={changed ? stepsErr : steps} current={2} orientation="vertical" /></div>,
