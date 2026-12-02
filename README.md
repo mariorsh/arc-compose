@@ -12,7 +12,7 @@ Componentes portados (de 121), cada uno comparado frame a frame con el original 
 |---|---|
 | Piloto | Button, Switch, SegmentedControl |
 | 1 · Formulario y display | Input, Textarea, SearchField, PasswordField, Checkbox, RadioGroup, Progress, Skeleton, Badge, Avatar, AvatarGroup, Breadcrumb, Pagination, Alert, EmptyState |
-| 3 · Overlays | Popover, Tooltip, Dialog, DropdownMenu, Select |
+| 3 · Overlays | Popover, Tooltip, Dialog, DropdownMenu, Select, HoverCard, ContextMenu |
 | 2 · Texto animado | TextReveal, TextMorph, InViewTitle (5 variantes), AnimatedCounter, MetricCard, TextShimmer, SlotText, ExpandableText, Countdown |
 
 Base compartida: tokens de color (OKLCH/OKLab exactos), sombras, radios, tipografía (Geist + Inter), tokens de movimiento

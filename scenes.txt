@@ -39,3 +39,5 @@ scene tooltip 260 160 hover 130 120
 page  dialog-open 420 420
 scene dropdown 372 300 press 300 42
 scene select 372 340 press 186 74
+scene hover-card 372 340 hover 40 38
+scene context-menu 372 300 context 120 80

@@ -106,8 +106,8 @@ class AndroidShotsTest(private val name: String, private val kind: String, priva
             val only = Regex(System.getProperty("arc.only") ?: ".")
             return file.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.flatMap { line ->
                 val p = line.split(Regex("\\s+"))
-                // Hover scenes have no touch equivalent; on Android they are skipped (a long press opens tooltips there).
-                if (p.getOrNull(4) == "hover") return@flatMap emptyList()
+                // Hover and right-click scenes have no touch equivalent; on Android they are skipped (a long press opens tooltips there).
+                if (p.getOrNull(4) == "hover" || p.getOrNull(4) == "context") return@flatMap emptyList()
                 val px = if (p.size >= 7 && p[4] == "press") p[5].toFloat() else -1f
                 val py = if (p.size >= 7 && p[4] == "press") p[6].toFloat() else -1f
                 if (!only.containsMatchIn(p[1])) emptyList()

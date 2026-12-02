@@ -14,6 +14,10 @@ import androidx.compose.ui.unit.dp
 import arc.compose.components.ArcButton
 import arc.compose.components.ArcButtonVariant
 import arc.compose.overlay.ArcDialog
+import arc.compose.overlay.ArcHoverCard
+import arc.compose.overlay.ArcHoverCardProfile
+import arc.compose.overlay.ArcHoverStat
+import arc.compose.overlay.ArcContextMenu
 import arc.compose.theme.ArcIcon
 import arc.compose.overlay.ArcDropdownMenu
 import arc.compose.overlay.ArcMenuItem
@@ -42,6 +46,20 @@ private val regions = listOf(
 )
 
 val OverlayScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "hover-card" to ReferenceScenes.Scene(alignTop = true) {
+        Box(Modifier.padding(24.dp)) {
+            ArcHoverCard(openDelayMs = 100, trigger = { m ->
+                ArcText("@ada", m.padding(horizontal = 2.dp, vertical = 4.dp), style = ArcTheme.fonts.control(ArcTextSize.sm, FontWeight.Medium), color = ArcTheme.colors.accentStrong)
+            }) {
+                ArcHoverCardProfile("Ada Lovelace", "Analyst", "Writes the first algorithms meant for a machine.", listOf(ArcHoverStat("Notes", "12"), ArcHoverStat("Followers", "2.4k")))
+            }
+        }
+    },
+    "context-menu" to ReferenceScenes.Scene(alignTop = true) {
+        ArcContextMenu(menuItems, Modifier.fillMaxWidth().height(300.dp)) {
+            Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) { ArcText("Right click anywhere", style = note(), color = ArcTheme.colors.textMuted) }
+        }
+    },
     "dropdown" to ReferenceScenes.Scene(alignTop = true) {
         Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.TopEnd) { ArcDropdownMenu("Options", menuItems) }
     },

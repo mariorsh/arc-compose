@@ -18,12 +18,12 @@ private const val SCALE = 2f
 private val FRAMES_MS = listOf(0, 40, 80, 120, 160, 200, 240, 320, 400, 560)
 
 /** One line of scenes.txt. */
-class SceneSpec(val kind: String, val name: String, val width: Int, val height: Int, val press: Offset?, val hover: Offset? = null)
+class SceneSpec(val kind: String, val name: String, val width: Int, val height: Int, val press: Offset?, val hover: Offset? = null, val context: Offset? = null)
 
 fun readScenes(file: File): List<SceneSpec> = file.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.map { line ->
     val p = line.split(Regex("\\s+"))
     val at = if (p.size >= 7) Offset(p[5].toFloat(), p[6].toFloat()) else null
-    SceneSpec(p[0], p[1], p[2].toInt(), p[3].toInt(), if (p.getOrNull(4) == "press") at else null, if (p.getOrNull(4) == "hover") at else null)
+    SceneSpec(p[0], p[1], p[2].toInt(), p[3].toInt(), if (p.getOrNull(4) == "press") at else null, if (p.getOrNull(4) == "hover") at else null, if (p.getOrNull(4) == "context") at else null)
 }
 
 /** Headless desktop renders of every page and scene in scenes.txt. Args: <out dir> <scenes.txt> [name filter regex]. */
@@ -66,6 +66,12 @@ private fun filmstrip(file: File, spec: SceneSpec, dark: Boolean, s: ReferenceSc
     if (px != null) {
         scene.sendPointerEvent(PointerEventType.Enter, px, timeMillis = base / 1_000_000)
         scene.sendPointerEvent(PointerEventType.Press, px, timeMillis = base / 1_000_000)
+    } else if (spec.context != null) {
+        val h = Offset(spec.context.x * SCALE, spec.context.y * SCALE)
+        val t0 = base / 1_000_000
+        scene.sendPointerEvent(PointerEventType.Enter, h, timeMillis = t0)
+        scene.sendPointerEvent(PointerEventType.Press, h, timeMillis = t0, buttons = androidx.compose.ui.input.pointer.PointerButtons(isSecondaryPressed = true), button = androidx.compose.ui.input.pointer.PointerButton.Secondary)
+        scene.sendPointerEvent(PointerEventType.Release, h, timeMillis = t0, button = androidx.compose.ui.input.pointer.PointerButton.Secondary)
     } else if (spec.hover != null) {
         val h = Offset(spec.hover.x * SCALE, spec.hover.y * SCALE)
         scene.sendPointerEvent(PointerEventType.Enter, h, timeMillis = base / 1_000_000)

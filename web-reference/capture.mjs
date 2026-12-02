@@ -11,7 +11,7 @@ const filter = new RegExp(process.argv[4] ?? ".");
 mkdirSync(out, { recursive: true });
 const FRAMES = [0, 40, 80, 120, 160, 200, 240, 320, 400, 560];
 const entries = readFileSync(new URL("../scenes.txt", import.meta.url), "utf8").split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"))
-  .map(l => { const [kind, name, w, h, action, px, py] = l.split(/\s+/); return { kind, name, w: +w, h: +h, press: action === "press" ? [+px, +py] : null, hover: action === "hover" ? [+px, +py] : null }; })
+  .map(l => { const [kind, name, w, h, action, px, py] = l.split(/\s+/); return { kind, name, w: +w, h: +h, press: action === "press" ? [+px, +py] : null, hover: action === "hover" ? [+px, +py] : null, context: action === "context" ? [+px, +py] : null }; })
   .filter(e => filter.test(e.name));
 
 const browser = await chromium.launch();
@@ -40,6 +40,7 @@ for (const theme of ["light", "dark"]) {
     await advance(100);
     if (e.press) { await p.mouse.move(...e.press); await advance(300); await p.mouse.down(); }
     else if (e.hover) { await p.mouse.move(e.hover[0], e.hover[1], { steps: 2 }); }
+    else if (e.context) { await p.mouse.move(...e.context); await p.mouse.down({ button: "right" }); await p.mouse.up({ button: "right" }); }
     else await p.evaluate(() => window.__change());
     let t = 0, released = false;
     for (const f of FRAMES) {

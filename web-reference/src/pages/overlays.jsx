@@ -4,7 +4,9 @@ import { Tooltip } from "@/registry/components/tooltip/tooltip";
 import { Dialog, DialogContent } from "@/registry/components/dialog/dialog";
 import { DropdownMenu } from "@/registry/components/dropdown-menu/dropdown-menu";
 import { Select } from "@/registry/components/select/select";
-import { Pencil, Copy, Archive, Trash2 } from "lucide-react";
+import { Pencil, Copy, Archive, Trash2, MapPin } from "lucide-react";
+import { HoverCard, HoverCardProfile } from "@/registry/components/hover-card/hover-card";
+import { ContextMenu } from "@/registry/components/context-menu/context-menu";
 
 const menuItems = [{ label: "Rename", icon: <Pencil size={16} /> }, { label: "Duplicate", icon: <Copy size={16} /> }, { label: "Archive", icon: <Archive size={16} /> }, { label: "Delete", icon: <Trash2 size={16} />, destructive: true, separatorBefore: true }];
 const regions = [{ value: "eu", label: "Europe (Frankfurt)" }, { value: "us", label: "United States (Virginia)" }, { value: "ap", label: "Asia Pacific (Tokyo)" }, { value: "sa", label: "South America (São Paulo)", disabled: true }];
@@ -15,6 +17,8 @@ const note = { margin: 0, fontSize: 14, lineHeight: 1.4, color: "var(--text-seco
 function DialogOpen() { return <div className="stage" style={{ width: "100vw", height: "100vh" }}><Button>Open</Button><Dialog open><DialogContent title="Delete project" description="This permanently removes the project and its files."><p style={note}>Type the project name to confirm.</p></DialogContent></Dialog></div>; }
 export const pages = { "dialog-open": DialogOpen };
 export const scenes = {
+  "hover-card": () => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24 }}><HoverCard openDelay={100} content={<HoverCardProfile name="Ada Lovelace" role="Analyst" bio="Writes the first algorithms meant for a machine." stats={[{ label: "Notes", value: 12 }, { label: "Followers", value: "2.4k" }]} />}><button type="button" style={{ font: "inherit", fontSize: 14, fontWeight: 500, background: "none", border: 0, padding: "4px 2px", color: "var(--accent-strong)" }}>@ada</button></HoverCard></div>,
+  "context-menu": () => <div style={{ width: "100%", height: "100%" }}><ContextMenu items={menuItems}><div style={{ height: 300, display: "grid", placeItems: "center", color: "var(--text-muted)", fontSize: 14 }}>Right click anywhere</div></ContextMenu></div>,
   dropdown: () => <div style={{ alignSelf: "start", justifySelf: "end", padding: 24 }}><DropdownMenu label="Options" items={menuItems} /></div>,
   select: () => <div style={{ alignSelf: "start", width: "100%", padding: 24, boxSizing: "border-box" }}><Select label="Region" options={regions} defaultValue="us" description="Where your data is stored." /></div>,
   popover: ({ changed }) => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24 }}><Popover open={changed}><PopoverTrigger asChild><Button variant="secondary">Share</Button></PopoverTrigger><PopoverContent><p style={{ margin: 0, fontSize: 14, fontWeight: 500 }}>Share this project</p><p style={{ ...note, marginTop: 4 }}>Anyone with the link can view it.</p></PopoverContent></Popover></div>,
