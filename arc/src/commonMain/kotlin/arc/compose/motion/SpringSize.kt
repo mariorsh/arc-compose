@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
  * Arc's ResizeObserver + Motion width does. The first measurement is taken as is.
  */
 @Composable
-fun Modifier.springWidth(spec: AnimationSpec<Float>, enabled: Boolean = true): Modifier {
+fun Modifier.springWidth(spec: AnimationSpec<Float>, enabled: Boolean = true, centered: Boolean = true): Modifier {
     val width = remember { Animatable(-1f) }
     val scope = rememberCoroutineScope()
     return layout { measurable, constraints ->
@@ -24,6 +24,6 @@ fun Modifier.springWidth(spec: AnimationSpec<Float>, enabled: Boolean = true): M
         if (width.value < 0f || !enabled) scope.launch { width.snapTo(target) }
         else if (width.targetValue != target) scope.launch { width.animateTo(target, spec) }
         val w = if (width.value < 0f || !enabled) p.width else width.value.roundToInt()
-        layout(w, p.height) { p.place((w - p.width) / 2, 0) }
+        layout(w, p.height) { p.place(if (centered) (w - p.width) / 2 else 0, 0) }
     }
 }

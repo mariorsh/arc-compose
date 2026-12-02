@@ -53,7 +53,8 @@ fun ArcTextMorph(text: String, style: TextStyle, modifier: Modifier = Modifier) 
     val measurer = rememberTextMeasurer()
     val em = with(density) { style.fontSize.toDp() }
     val glyphs = remember { mutableStateListOf<Glyph>() }
-    val widthOf = { c: Char -> measurer.measure(if (c == ' ') " " else c.toString(), style).size.width.toFloat() }
+    // Fractional advances, as the browser lays inline-blocks out; whole-pixel glyph boxes would add up.
+    val widthOf = { c: Char -> measurer.measure(if (c == ' ') " " else c.toString(), style).getLineRight(0) }
     val frameWidth = remember { Animatable(-1f) }
     val keys = keysOf(text)
     // Target positions for this label.

@@ -131,7 +131,7 @@ fun ArcDropdownMenu(label: String, items: List<ArcMenuItem>, modifier: Modifier 
 }
 
 @Composable
-private fun MenuPanel(open: Boolean, setOpen: (Boolean) -> Unit, anchor: AnchorState, items: List<ArcMenuItem>, reduced: Boolean) {
+internal fun MenuPanel(open: Boolean, setOpen: (Boolean) -> Unit, anchor: AnchorState, items: List<ArcMenuItem>, reduced: Boolean, sideOffset: androidx.compose.ui.unit.Dp = 6.dp) {
     val c = ArcTheme.colors
     val density = LocalDensity.current
     var placedSide by remember { mutableStateOf(ArcSide.Bottom) }
@@ -161,7 +161,7 @@ private fun MenuPanel(open: Boolean, setOpen: (Boolean) -> Unit, anchor: AnchorS
         shown = true
         ha.animateTo(1f, tween(if (reduced) 0 else 80))
     }
-    FloatingPanel(anchor, ArcSide.Bottom, ArcAlign.End, 6.dp, 12.dp, z = 60f) { s, origin ->
+    FloatingPanel(anchor, ArcSide.Bottom, ArcAlign.End, sideOffset, 12.dp, z = 60f) { s, origin ->
         placedSide = s
         Box(
             Modifier.onGloballyPositioned { panel = it }

@@ -13,6 +13,9 @@ import { BottomSheet } from "@/registry/components/bottom-sheet/bottom-sheet";
 import { ToastStackProvider, ToastStack, useToastStack } from "@/registry/components/toast-stack/toast-stack";
 import { useEffect } from "react";
 import { CommandPalette } from "@/registry/components/command-palette/command-palette";
+import { SplitButton } from "@/registry/components/split-button/split-button";
+import { Check as CheckIcon } from "lucide-react";
+const splitActions = [{ label: "Copy as Markdown", icon: <Copy size={16} /> }, { label: "Duplicate", icon: <Archive size={16} /> }, { label: "Delete page", icon: <Trash2 size={16} />, destructive: true }];
 import { Plus, Settings, Users, Moon, LogOut, Search as SearchIcon } from "lucide-react";
 const commands = [
   { id: "new", label: "New project", description: "Start from a template", group: "Projects", icon: <Plus />, shortcut: "⌘ N" },
@@ -41,6 +44,8 @@ function DrawerOpen() { return <div className="stage" style={{ width: "100vw", h
 function Palette() { return <div className="page"><CommandPalette items={commands} onClose={() => {}} /></div>; }
 export const pages = { "dialog-open": DialogOpen, "drawer-open": DrawerOpen, "command-palette": Palette };
 export const scenes = {
+  "split-morph": ({ changed }) => <SplitButton label={changed ? "Copied" : "Copy page"} icon={changed ? <CheckIcon size={16} /> : <Copy size={16} />} actions={splitActions} />,
+  "split-menu": () => <div style={{ alignSelf: "start", justifySelf: "end", padding: 12 }}><SplitButton label="Copy page" icon={<Copy size={16} />} actions={splitActions} /></div>,
   "toast-stack": ({ changed }) => <ToastStackProvider><StackDemo changed={changed} /></ToastStackProvider>,
   "bottom-sheet": ({ changed }) => <><Button>Open</Button><BottomSheet open={changed} onOpenChange={() => {}} title="Share" description="Send this project to your team."><p style={note}>Anyone with the link can view it.</p></BottomSheet></>,
   toast: ({ changed }) => <div style={{ width: "100%", padding: 24, boxSizing: "border-box" }}><Toast open={changed} title="Changes saved" description="Your profile is up to date." duration={0} /></div>,

@@ -45,7 +45,15 @@ private val regions = listOf(
     ArcSelectOption("sa", "South America (São Paulo)", disabled = true),
 )
 
+private val splitActions = listOf(ArcMenuItem("Copy as Markdown", icon = ArcIcon.Copy), ArcMenuItem("Duplicate", icon = ArcIcon.Archive), ArcMenuItem("Delete page", icon = ArcIcon.Trash2, destructive = true))
+
 val OverlayScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "split-morph" to ReferenceScenes.Scene { changed ->
+        arc.compose.components.ArcSplitButton(if (changed) "Copied" else "Copy page", splitActions, {}, icon = if (changed) ArcIcon.Check else ArcIcon.Copy)
+    },
+    "split-menu" to ReferenceScenes.Scene(alignTop = true) {
+        Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.TopEnd) { arc.compose.components.ArcSplitButton("Copy page", splitActions, {}, icon = ArcIcon.Copy) }
+    },
     "toast-stack" to ReferenceScenes.Scene(alignTop = true) { changed ->
         val stack = arc.compose.overlay.rememberToastStack()
         androidx.compose.runtime.LaunchedEffect(Unit) {
