@@ -12,6 +12,7 @@ Componentes portados (de 121), cada uno comparado frame a frame con el original 
 |---|---|
 | Piloto | Button, Switch, SegmentedControl |
 | 1 · Formulario y display | Input, Textarea, SearchField, PasswordField, Checkbox, RadioGroup, Progress, Skeleton, Badge, Avatar, AvatarGroup, Breadcrumb, Pagination, Alert, EmptyState |
+| 2 · Texto animado | TextReveal, TextMorph, InViewTitle (5 variantes), AnimatedCounter, MetricCard, TextShimmer, SlotText, ExpandableText, Countdown |
 
 Base compartida: tokens de color (OKLCH/OKLab exactos), sombras, radios, tipografía (Geist + Inter), tokens de movimiento
 (springs con la fórmula de Motion), 114 iconos Lucide generados desde `lucide-react`, y helpers de presencia
@@ -77,6 +78,11 @@ Sin Android SDK (sin `sdk.dir` en `local.properties` ni `ANDROID_HOME`) los targ
 
 Lo que queda es casi todo antialiasing de texto. Capturas en `docs/comparison/` (escritorio) y `docs/comparison/android/`.
 
+## Tipografía
+
+Inter es la fuente **variable** con `font-optical-sizing: auto`, como en la web: cada tamaño usa su eje `opsz` (14–32) y su
+`wght` exacto. Con instancias estáticas a opsz 14, los dígitos a 28px salían ~3% más anchos. Requiere Android 8.0 (API 26).
+
 ## Ajustes específicos de Android
 
 - **Line-height menor que la fuente**: `StaticLayout` nunca hace una línea más baja que las métricas de su fuente, así que
@@ -90,7 +96,7 @@ Lo que queda es casi todo antialiasing de texto. Capturas en `docs/comparison/` 
 - Compose arranca una animación en el frame siguiente al cambio de estado: ~1 frame (16 ms) de retraso frente a Motion.
 - Antialiasing de texto: Skia y Blink rasterizan distinto (≈1 % de píxeles difieren en reposo).
 - Hover y anillo de foco de teclado solo existen en escritorio; el anillo de foco aún no está portado.
-- Inter se usa en instancias estáticas (400/500/600, opsz 14); la web usa la fuente variable con `font-optical-sizing: auto`.
+- SlotText queda ~5dp más alto que en la web, donde el `inline-flex` se alinea a la línea base del texto que lo rodea.
 
 ## Licencias
 

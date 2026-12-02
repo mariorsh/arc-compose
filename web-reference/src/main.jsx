@@ -5,8 +5,9 @@ import "./base.css";
 import * as pilot from "./pages/pilot";
 import * as fields from "./pages/fields";
 import * as display from "./pages/display";
+import * as text from "./pages/text";
 
-const batches = [pilot, fields, display];
+const batches = [pilot, fields, display, text];
 const pages = Object.assign({}, ...batches.map(b => b.pages));
 const scenes = Object.assign({}, ...batches.map(b => b.scenes));
 
@@ -22,4 +23,9 @@ function SceneHost({ Scene }) {
 }
 
 const page = params.get("page"), scene = params.get("scene");
-createRoot(document.getElementById("root")).render(page ? (() => { const P = pages[page]; return <P />; })() : <SceneHost Scene={scenes[scene]} />);
+// Mount only once every weight of both fonts is loaded, as on a site that preloads them: components that measure text on
+// mount (slot reels, counters) would otherwise keep the fallback font's widths.
+const weights = ["400", "500", "600"];
+Promise.all(weights.flatMap(w => [document.fonts.load(`${w} 16px "Inter Variable"`), document.fonts.load(`${w} 16px "Geist Variable"`)])).then(() => {
+  createRoot(document.getElementById("root")).render(page ? (() => { const P = pages[page]; return <P />; })() : <SceneHost Scene={scenes[scene]} />);
+});

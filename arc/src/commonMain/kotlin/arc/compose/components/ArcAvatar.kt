@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -130,7 +131,7 @@ fun ArcAvatarGroup(members: List<ArcAvatarMember>, modifier: Modifier = Modifier
     visible.forEach { byName[it.name] = it }
     val slot = { show: Boolean -> show }
     Row(modifier.padding(start = 6.dp).semantics { contentDescription = label }, verticalAlignment = Alignment.CenterVertically) {
-        for (name in order) {
+        for (name in order) key(name) {
             val present = visible.any { it.name == name }
             GroupSlot(present, reduced) {
                 val m = byName.getValue(name)

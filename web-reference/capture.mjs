@@ -27,6 +27,8 @@ for (const theme of ["light", "dark"]) {
   for (const e of entries.filter(e => e.kind === "scene")) {
     const p = await browser.newPage({ viewport: { width: e.w, height: e.h }, deviceScaleFactor: 2 });
     await p.goto(`${base}/?scene=${e.name}&theme=${theme}`);
+    // Load every weight now: a font fetched later, while virtual time is paused, would stall the frames.
+    await p.evaluate(() => Promise.all(["400", "500", "600"].flatMap(w => [document.fonts.load(`${w} 16px "Geist Variable"`), document.fonts.load(`${w} 16px "Inter Variable"`)])));
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(600);
     const cdp = await p.context().newCDPSession(p);
@@ -42,7 +44,11 @@ for (const theme of ["light", "dark"]) {
     for (const f of FRAMES) {
       if (e.press && !released && f >= 160) { await advance(160 - t); t = 160; await p.mouse.up(); released = true; }
       if (f > t) { await advance(f - t); t = f; }
-      await p.screenshot({ path: `${out}/${e.name}-${theme}-${String(f).padStart(3, "0")}.png`, caret: "hide", animations: "allow", timeout: 10000 });
+      // A paused virtual clock can leave a screenshot waiting for a frame; nudging it by 1ms lets the frame through.
+      for (let attempt = 0; ; attempt++) {
+        try { await p.screenshot({ path: `${out}/${e.name}-${theme}-${String(f).padStart(3, "0")}.png`, caret: "hide", animations: "allow", timeout: 4000 }); break; }
+        catch (error) { if (attempt >= 3) throw error; await advance(1); t += 1; }
+      }
     }
     await p.close();
   }

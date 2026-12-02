@@ -84,10 +84,15 @@ class AndroidShotsTest(private val name: String, private val kind: String, priva
     }
 
     private fun capture(): Bitmap {
-        // Robolectric runs the test on the main thread, so the view can be drawn directly.
-        val view = rule.activity.window.decorView.rootView
+        // PixelCopy through Robolectric's hardware renderer (robolectric.pixelCopyRenderMode=hardware), so RenderEffect blur
+        // and layer alpha render as on a device; a software View.draw would drop them.
+        val window = rule.activity.window
+        val view = window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
+        var result = -1
+        android.view.PixelCopy.request(window, bitmap, { result = it }, android.os.Handler(android.os.Looper.getMainLooper()))
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        check(result == android.view.PixelCopy.SUCCESS) { "PixelCopy failed: $result" }
         return bitmap
     }
 

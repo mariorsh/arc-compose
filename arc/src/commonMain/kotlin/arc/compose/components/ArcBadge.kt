@@ -100,7 +100,7 @@ fun ArcBadge(
     val shape = if (pill) ArcRadius.pill else RoundedCornerShape(size.radius)
     val startPad = size.pad - if (icon != null) 2.dp else if (dot) 1.dp else 0.dp
     val style = TextStyle(
-        fontFamily = ArcTheme.fonts.body, fontSize = size.font, fontWeight = FontWeight.Medium, letterSpacing = (-.005).em,
+        fontFamily = ArcTheme.fonts.bodyFamily(size.font), fontSize = size.font, fontWeight = FontWeight.Medium, letterSpacing = (-.005).em,
         lineHeight = 1.em, fontFeatureSettings = "tnum", color = foreground,
     )
     val fontPx = with(LocalDensity.current) { size.font.toPx() }

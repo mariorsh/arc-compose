@@ -39,6 +39,7 @@ object ReferenceScenes {
         "gallery" to { GalleryPageForShots() },
         "fields" to { FieldsPage() },
         "display" to { DisplayPage() },
+        "text" to { TextPage() },
     )
 
     /** `alignTop` scenes sit at the top of the frame and fill its width, like the web demos that wrap them in a full-width box. */
@@ -76,7 +77,7 @@ object ReferenceScenes {
             var v by remember { mutableStateOf("hunter2secret") }
             ArcPasswordField(v, { v = it }, "Password", Modifier.fillMaxWidth())
         },
-    ) + DisplayScenes
+    ) + DisplayScenes + TextScenes
 
     /** Frames a scene the way the web stage does: centred, or full width at the top. */
     @Composable

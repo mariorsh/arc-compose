@@ -21,9 +21,12 @@ import arc.compose.resources.Res
 import arc.compose.resources.geist_400
 import arc.compose.resources.geist_500
 import arc.compose.resources.geist_600
-import arc.compose.resources.inter_400
-import arc.compose.resources.inter_500
-import arc.compose.resources.inter_600
+import arc.compose.resources.inter_variable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.Font
 
 /** `--space-*`, `--radius-*` and `--control-height-*` (1rem = 16dp). */
@@ -45,11 +48,19 @@ object ArcTextSize {
     val xxl = 28.sp; val xxxl = 36.sp; val x4l = 52.sp; val x5l = 72.sp
 }
 
+/**
+ * Geist for display text and Inter for body text. Inter is the variable font with `font-optical-sizing: auto`, as on the
+ * web: every size gets its own optical size (opsz, 14–32) and an exact weight, so digits and letters keep the browser's
+ * proportions at 12px and at 28px alike.
+ */
 @Immutable
-data class ArcFonts(val display: FontFamily, val body: FontFamily) {
+class ArcFonts(val display: FontFamily, private val bodyByOpsz: Map<Int, FontFamily>) {
+    /** Inter at the optical size the browser picks for [size]. */
+    fun bodyFamily(size: TextUnit): FontFamily = bodyByOpsz[size.value.roundToInt().coerceIn(14, 32)] ?: bodyByOpsz.getValue(14)
+
     /** Body text as the web root sets it: Inter, tracking -.01em, line-height 1.4 with CSS half-leading. */
     fun body(size: TextUnit = ArcTextSize.base, weight: FontWeight = FontWeight.Normal) = TextStyle(
-        fontFamily = body, fontSize = size, fontWeight = weight, letterSpacing = (-.01).em, lineHeight = 1.4.em,
+        fontFamily = bodyFamily(size), fontSize = size, fontWeight = weight, letterSpacing = (-.01).em, lineHeight = 1.4.em,
         lineHeightStyle = CssLineHeight, textMotion = BrowserTextMotion,
     )
     /** Text inside a `<button>`: the browser's UA stylesheet resets letter-spacing to normal there, so Arc's buttons,
@@ -72,15 +83,22 @@ val BrowserTextMotion = androidx.compose.ui.text.style.TextMotion.Animated
 /** CSS puts half the leading above and half below the line box, and never trims it. */
 val CssLineHeight = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
+@OptIn(ExperimentalTextApi::class)
 @Composable
-fun rememberArcFonts(): ArcFonts = ArcFonts(
-    display = FontFamily(Font(Res.font.geist_400, FontWeight.Normal), Font(Res.font.geist_500, FontWeight.Medium), Font(Res.font.geist_600, FontWeight.SemiBold)),
-    body = FontFamily(Font(Res.font.inter_400, FontWeight.Normal), Font(Res.font.inter_500, FontWeight.Medium), Font(Res.font.inter_600, FontWeight.SemiBold)),
-)
+fun rememberArcFonts(): ArcFonts {
+    val display = FontFamily(Font(Res.font.geist_400, FontWeight.Normal), Font(Res.font.geist_500, FontWeight.Medium), Font(Res.font.geist_600, FontWeight.SemiBold))
+    val weights = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold)
+    val byOpsz = (14..32).associateWith { opsz ->
+        FontFamily(weights.map { w ->
+            Font(Res.font.inter_variable, w, FontStyle.Normal, FontVariation.Settings(FontVariation.weight(w.weight), FontVariation.Setting("opsz", opsz.toFloat())))
+        })
+    }
+    return remember(display, byOpsz) { ArcFonts(display, byOpsz) }
+}
 
 private val LocalArcColors = staticCompositionLocalOf { arcLightColors() }
 private val LocalArcShadows = staticCompositionLocalOf { ArcLightShadows }
-private val LocalArcFonts = staticCompositionLocalOf { ArcFonts(FontFamily.Default, FontFamily.Default) }
+private val LocalArcFonts = staticCompositionLocalOf { ArcFonts(FontFamily.Default, mapOf(14 to FontFamily.Default)) }
 
 object ArcTheme {
     val colors: ArcColors @Composable @ReadOnlyComposable get() = LocalArcColors.current

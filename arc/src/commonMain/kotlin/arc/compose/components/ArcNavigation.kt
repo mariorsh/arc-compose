@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -189,9 +190,9 @@ fun ArcPagination(page: Int, pageCount: Int, onPageChange: (Int) -> Unit, modifi
                 Modifier.offset { IntOffset((markX.value * slot.toPx()).toInt(), 0) }.size(ArcControlHeight.sm)
                     .boxShadow(ArcTheme.shadows.resting, shape).background(c.surface, shape).border(1.dp, c.border, shape),
             )
-            for (n in shown.toList()) {
-                val num = nums[n] ?: continue
-                PageButton(n, n == current, Modifier.offset { IntOffset((num.x.value * slot.toPx()).toInt(), 0) }.graphicsLayer { alpha = num.alpha.value }) { onPageChange(n) }
+            for (n in shown.toList()) key(n) {
+                val num = nums[n]
+                if (num != null) PageButton(n, n == current, Modifier.offset { IntOffset((num.x.value * slot.toPx()).toInt(), 0) }.graphicsLayer { alpha = num.alpha.value }) { onPageChange(n) }
             }
         }
         StepButton(ArcIcon.ChevronRight, "Next page", current < count) { onPageChange(current + 1) }

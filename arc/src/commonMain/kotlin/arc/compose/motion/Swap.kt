@@ -38,11 +38,17 @@ fun AnimatedVisibilityScope.iconSwap(reduced: Boolean): Modifier =
 
 /** `<AnimatePresence mode="popLayout" initial={false}>` keyed by [target]: the old content leaves in place, out of layout. */
 @Composable
-fun <T> PopSwap(target: T, modifier: Modifier = Modifier, alignment: Alignment = Alignment.TopStart, content: @Composable AnimatedVisibilityScope.(T) -> Unit) {
+fun <T> PopSwap(
+    target: T, modifier: Modifier = Modifier, alignment: Alignment = Alignment.TopStart,
+    /** What decides a swap; the default is the whole target. Outgoing content keeps the target it was shown with. */
+    contentKey: (T) -> Any? = { it },
+    content: @Composable AnimatedVisibilityScope.(T) -> Unit,
+) {
     AnimatedContent(
         target, modifier,
         transitionSpec = { EnterTransition.None togetherWith ExitTransition.None using SizeTransform(clip = false) { _, _ -> snap() } },
         contentAlignment = alignment,
         label = "PopSwap",
+        contentKey = contentKey,
     ) { content(it) }
 }

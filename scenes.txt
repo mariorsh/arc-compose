@@ -24,3 +24,13 @@ scene pagination 372 56
 scene alert-tone 372 110
 scene breadcrumb-add 372 48
 scene avatar-group 260 72
+page  text 420 1200
+scene text-morph 260 64
+scene text-reveal 372 120
+scene inview-blur 372 80
+scene inview-word 372 80
+scene counter 260 80
+scene slot-text 260 64
+scene metric-card 372 220
+scene expandable 372 200
+scene countdown-done 372 120
