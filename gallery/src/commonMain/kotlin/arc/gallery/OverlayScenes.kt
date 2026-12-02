@@ -47,7 +47,15 @@ private val regions = listOf(
 
 private val splitActions = listOf(ArcMenuItem("Copy as Markdown", icon = ArcIcon.Copy), ArcMenuItem("Duplicate", icon = ArcIcon.Archive), ArcMenuItem("Delete page", icon = ArcIcon.Trash2, destructive = true))
 
+private val notes = listOf(
+    arc.compose.overlay.ArcNotification("1", "Deploy finished", "2m", "Version 2.4 is live in production.", tone = arc.compose.overlay.ArcNotificationTone.Success),
+    arc.compose.overlay.ArcNotification("2", "New comment", "14m"),
+    arc.compose.overlay.ArcNotification("3", "Usage at 80%", "1h", "You are close to your monthly limit.", tone = arc.compose.overlay.ArcNotificationTone.Warning),
+    arc.compose.overlay.ArcNotification("4", "Weekly report", "Mon", read = true),
+)
+
 val OverlayScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+
     "split-morph" to ReferenceScenes.Scene { changed ->
         arc.compose.components.ArcSplitButton(if (changed) "Copied" else "Copy page", splitActions, {}, icon = if (changed) ArcIcon.Check else ArcIcon.Copy)
     },
@@ -143,4 +151,9 @@ fun CommandPalettePage() {
         arc.compose.overlay.ArcCommandItem("logout", "Log out", group = "Account", icon = ArcIcon.LogOut),
     )
     Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) { arc.compose.overlay.ArcCommandPalette(commands, onClose = {}) }
+}
+
+@Composable
+fun NotificationsPage() {
+    Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(top = 16.dp), contentAlignment = Alignment.TopCenter) { arc.compose.overlay.ArcNotificationCenter(notes, open = true) }
 }

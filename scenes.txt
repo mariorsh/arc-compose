@@ -48,3 +48,4 @@ scene toast-stack 420 320
 page  command-palette 420 520
 scene split-morph 260 64
 scene split-menu 300 260 press 230 34
+page  notifications 460 620
