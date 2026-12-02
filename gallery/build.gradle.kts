@@ -28,7 +28,6 @@ kotlin {
                     implementation("junit:junit:4.13.2")
                     implementation("org.robolectric:robolectric:4.18.1")
                     implementation("androidx.compose.ui:ui-test-junit4:1.9.5")
-                    implementation("androidx.compose.ui:ui-test-manifest:1.9.5")
                 }
             }
         }
@@ -59,6 +58,8 @@ tasks.register<JavaExec>("renderShots") {
 }
 
 if (hasAndroidSdk) {
+    // Registers the empty test activity in the debug manifest, so the screenshot test can host compositions.
+    dependencies { "debugImplementation"("androidx.compose.ui:ui-test-manifest:1.9.5") }
     extensions.configure<com.android.build.gradle.internal.dsl.BaseAppModuleExtension>("android") {
         namespace = "arc.gallery"
         compileSdk = 35

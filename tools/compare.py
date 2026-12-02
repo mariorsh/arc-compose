@@ -25,6 +25,8 @@ for theme in ["light", "dark"]:
     sheet([(a, b)], f"{out}/gallery-{theme}.png")
     print(f"gallery-{theme}: mean diff {score(a, b)[0]:.2f}%  pixels >12% off: {score(a, b)[1]:.2f}%")
     for name in SCENES:
+        if not os.path.exists(f"{compose}/{name}-{theme}.png"):
+            continue
         strip = Image.open(f"{compose}/{name}-{theme}.png"); fh = (strip.height - 2 * (len(FRAMES) - 1)) // len(FRAMES)
         pairs = []; scores = []
         for i, f in enumerate(FRAMES):

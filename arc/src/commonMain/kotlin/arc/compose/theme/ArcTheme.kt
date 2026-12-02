@@ -50,7 +50,7 @@ data class ArcFonts(val display: FontFamily, val body: FontFamily) {
     /** Body text as the web root sets it: Inter, tracking -.01em, line-height 1.4 with CSS half-leading. */
     fun body(size: TextUnit = ArcTextSize.base, weight: FontWeight = FontWeight.Normal) = TextStyle(
         fontFamily = body, fontSize = size, fontWeight = weight, letterSpacing = (-.01).em, lineHeight = 1.4.em,
-        lineHeightStyle = CssLineHeight,
+        lineHeightStyle = CssLineHeight, textMotion = BrowserTextMotion,
     )
     /** Text inside a `<button>`: the browser's UA stylesheet resets letter-spacing to normal there, so Arc's buttons,
      *  switches and segments do not inherit the body's -.01em tracking. */
@@ -58,9 +58,16 @@ data class ArcFonts(val display: FontFamily, val body: FontFamily) {
     /** Display text: Geist, tracking -.03em, line-height 1.1. */
     fun display(size: TextUnit, weight: FontWeight = FontWeight.SemiBold) = TextStyle(
         fontFamily = display, fontSize = size, fontWeight = weight, letterSpacing = (-.03).em, lineHeight = 1.1.em,
-        lineHeightStyle = CssLineHeight,
+        lineHeightStyle = CssLineHeight, textMotion = BrowserTextMotion,
     )
 }
+
+/**
+ * Browsers lay glyphs out at fractional positions with unhinted advances. Android's default (TextMotion.Static) rounds
+ * advances to whole pixels, which makes Inter about 1% narrower there; Animated uses linear metrics and subpixel
+ * positioning, like the browser. Skia on desktop and iOS already does this, so it changes nothing there.
+ */
+val BrowserTextMotion = androidx.compose.ui.text.style.TextMotion.Animated
 
 /** CSS puts half the leading above and half below the line box, and never trims it. */
 val CssLineHeight = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)

@@ -65,6 +65,25 @@ Sin Android SDK (sin `sdk.dir` en `local.properties` ni `ANDROID_HOME`) los targ
 - **`<button>` y `letter-spacing`**: Chrome resetea el tracking en botones; `ArcFonts.control()` lo replica.
 - **Media queries** como `max-width: 380px` se traducen al ancho de ventana.
 
+## Resultado de la comparación (diferencia media de píxeles con el original web)
+
+| Escena | Escritorio (Skia) | Android (hwui, Robolectric) |
+|---|---|---|
+| Galería completa (claro / oscuro) | 0,88 % / 0,80 % | 0,83 % / 0,74 % |
+| Segmented control, por frame | 0,5–0,8 % | 0,6–0,9 % |
+| Switch, por frame | ≤ 2 % | ≤ 2 % |
+| Botón: morph y loading, por frame | 0,6–1,9 % | 0,7–1,7 % |
+
+Lo que queda es casi todo antialiasing de texto. Capturas en `docs/comparison/` (escritorio) y `docs/comparison/android/`.
+
+## Ajustes específicos de Android
+
+- **Line-height menor que la fuente**: `StaticLayout` nunca hace una línea más baja que las métricas de su fuente, así que
+  Geist con line-height 1.1 medía 37dp en vez de 30.8dp. `ArcText` da a la caja la altura CSS y centra el texto
+  (half-leading negativo, como el navegador). Test: `TextMetricsTest`.
+- **Anchura del texto**: Android redondea los avances de glifo a píxeles enteros (~1 % más estrecho que Chrome).
+  Los estilos usan `TextMotion.Animated` (métricas lineales y posicionamiento subpíxel), como el navegador.
+
 ## Diferencias conocidas
 
 - Compose arranca una animación en el frame siguiente al cambio de estado: ~1 frame (16 ms) de retraso frente a Motion.

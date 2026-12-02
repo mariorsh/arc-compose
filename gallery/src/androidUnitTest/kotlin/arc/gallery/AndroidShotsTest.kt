@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -55,19 +53,28 @@ class AndroidShotsTest {
         save(capture(), File(out, "gallery-${if (dark) "dark" else "light"}.png"))
     }
 
-    @Test fun segmented() = both { dark ->
+    @Test fun segmentedLight() = segmented(false)
+    @Test fun segmentedDark() = segmented(true)
+    @Test fun switchLight() = switchToggle(false)
+    @Test fun switchDark() = switchToggle(true)
+    @Test fun buttonMorphLight() = buttonMorph(false)
+    @Test fun buttonMorphDark() = buttonMorph(true)
+    @Test fun buttonLoadingLight() = buttonLoading(false)
+    @Test fun buttonLoadingDark() = buttonLoading(true)
+
+    private fun segmented(dark: Boolean) {
         val v = mutableStateOf("day")
         strip("segmented", dark, 340, 64, { v.value = "year" }) {
             ArcSegmentedControl(listOf(ArcSegment("day", "Day"), ArcSegment("week", "Week"), ArcSegment("month", "Month"), ArcSegment("year", "Year")), v.value, { v.value = it })
         }
     }
 
-    @Test fun switchToggle() = both { dark ->
+    private fun switchToggle(dark: Boolean) {
         val on = mutableStateOf(false)
         strip("switch", dark, 120, 56, { on.value = true }) { ArcSwitch(on.value, { on.value = it }) }
     }
 
-    @Test fun buttonMorph() = both { dark ->
+    private fun buttonMorph(dark: Boolean) {
         val copied = mutableStateOf(false)
         strip("button-morph", dark, 200, 64, { copied.value = true }) {
             ArcButton(copied.value, {}, variant = ArcButtonVariant.Secondary) { done ->
@@ -77,55 +84,41 @@ class AndroidShotsTest {
         }
     }
 
-    @Test fun buttonLoading() = both { dark ->
+    private fun buttonLoading(dark: Boolean) {
         val loading = mutableStateOf(false)
         strip("button-loading", dark, 200, 64, { loading.value = true }) { ArcButton("Save changes", {}, loading = loading.value) }
     }
 
-    /** One composition per test method, so light and dark run as two passes over the same content. */
-    private val darkState = mutableStateOf(false)
-    private fun both(block: (Boolean) -> Unit) { block(false); block(true) }
-
-    private var current: (@Composable () -> Unit)? by mutableStateOf(null)
-    private var started = false
-
+    /** One composition per scene and theme: settle at rest, apply [change] at t = 0, then sample the frame clock. */
     private fun strip(name: String, dark: Boolean, w: Int, h: Int, change: () -> Unit, content: @Composable () -> Unit) {
-        darkState.value = dark
-        current = content
-        if (!started) {
-            started = true
-            rule.setContent {
-                ArcTheme(dark = darkState.value, reducedMotion = false) {
-                    Box(Modifier.fillMaxSize().background(ArcTheme.colors.background), contentAlignment = Alignment.TopStart) {
-                        Box(Modifier.size(currentSize.value.first.dp, currentSize.value.second.dp).background(ArcTheme.colors.background), contentAlignment = Alignment.Center) {
-                            current?.invoke()
-                        }
-                    }
+        // The window is as wide as the scene, like the browser viewport, so width-based rules (max-width: 380px) agree.
+        org.robolectric.RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-xhdpi")
+        rule.activityRule.scenario.recreate()
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            ArcTheme(dark = dark, reducedMotion = false) {
+                Box(Modifier.fillMaxSize().background(ArcTheme.colors.background), contentAlignment = Alignment.TopStart) {
+                    Box(Modifier.size(w.dp, h.dp), contentAlignment = Alignment.Center) { content() }
                 }
             }
         }
-        currentSize.value = w to h
-        rule.mainClock.autoAdvance = false
         rule.mainClock.advanceTimeBy(1000)
         change()
         val images = mutableListOf<Bitmap>()
         var t = 0L
+        val d = rule.activity.resources.displayMetrics.density
         for (f in frames) {
-            if (f > t) { rule.mainClock.advanceTimeBy(f - t, ignoreFrameDuration = true); t = f.toLong() }
-            else rule.mainClock.advanceTimeByFrame().also { t += 16 }
-            val full = capture()
-            val d = rule.activity.resources.displayMetrics.density
-            images += Bitmap.createBitmap(full, 0, 0, (w * d).toInt(), (h * d).toInt())
+            // Frame 0 is the first frame that sees the change, as in the desktop renderer.
+            if (f == 0) rule.mainClock.advanceTimeByFrame().also { t = 0 }
+            else { rule.mainClock.advanceTimeBy(f - t, ignoreFrameDuration = true); t = f.toLong() }
+            images += Bitmap.createBitmap(capture(), 0, 0, (w * d).toInt(), (h * d).toInt())
         }
-        rule.mainClock.autoAdvance = true
         val stripBitmap = Bitmap.createBitmap(images[0].width, images.sumOf { it.height } + 2 * (images.size - 1), Bitmap.Config.ARGB_8888)
         val c = Canvas(stripBitmap)
         c.drawColor(if (dark) android.graphics.Color.rgb(60, 60, 60) else android.graphics.Color.rgb(220, 220, 220))
         images.forEachIndexed { i, b -> c.drawBitmap(b, 0f, (i * (b.height + 2)).toFloat(), null) }
         save(stripBitmap, File(out, "$name-${if (dark) "dark" else "light"}.png"))
     }
-
-    private val currentSize = mutableStateOf(100 to 100)
 
     private fun capture(): Bitmap {
         // Robolectric runs the test on the main thread, so the view can be drawn directly.
