@@ -1,0 +1,14 @@
+@font-face { font-family: "Inter Variable"; src: url("/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Geist Variable"; src: url("/fonts/geist_400.ttf"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Geist Variable"; src: url("/fonts/geist_500.ttf"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Geist Variable"; src: url("/fonts/geist_600.ttf"); font-weight: 600; font-display: block; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--background); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); line-height: var(--leading-body); -webkit-font-smoothing: antialiased; }
+.page { padding: 24px; display: flex; flex-direction: column; gap: 32px; }
+.title { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 600; letter-spacing: var(--tracking-display); line-height: var(--leading-display); margin: 0; }
+.section { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.section-title { font-size: var(--text-sm); font-weight: 500; color: var(--text-muted); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.stage { display: grid; place-items: center; }
+.icon { width: 16px; height: 16px; }
