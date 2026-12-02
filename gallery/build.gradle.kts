@@ -52,7 +52,11 @@ tasks.register<JavaExec>("renderShots") {
     val main = kotlin.jvm("desktop").compilations.getByName("main")
     classpath = files(main.output.allOutputs, main.runtimeDependencyFiles)
     mainClass.set("arc.gallery.RenderShotsKt")
-    args(layout.buildDirectory.dir("shots").get().asFile.absolutePath)
+    args(
+        layout.buildDirectory.dir("shots").get().asFile.absolutePath,
+        rootProject.file("scenes.txt").absolutePath,
+        (project.findProperty("only") as String?) ?: ".",
+    )
     systemProperty("java.awt.headless", "true")
     systemProperty("skiko.renderApi", "SOFTWARE")
 }
@@ -80,6 +84,8 @@ if (hasAndroidSdk) {
                 it.systemProperty("robolectric.graphicsMode", "NATIVE")
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 it.systemProperty("arc.shotsDir", layout.buildDirectory.dir("shots-android").get().asFile.absolutePath)
+                it.systemProperty("arc.scenes", rootProject.file("scenes.txt").absolutePath)
+                it.systemProperty("arc.only", (project.findProperty("only") as String?) ?: ".")
                 it.maxHeapSize = "3g"
             }
         }

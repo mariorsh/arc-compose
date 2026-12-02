@@ -1,0 +1,16 @@
+# Reference scenes, shared by web-reference/capture.mjs, gallery RenderShots (desktop), AndroidShotsTest and tools/compare.py.
+# page  <name> <width> <height>                      a static page, captured at rest
+# scene <name> <width> <height> [press <x> <y>]      an animation: change at t = 0 (or press at x,y, release at 160ms),
+#                                                    sampled at 0 40 80 120 160 200 240 320 400 560 ms
+page  gallery 420 1120
+page  fields 420 900
+scene segmented 340 64
+scene switch 120 56
+scene switch-press 120 56 press 60 28
+scene button-morph 200 64
+scene button-press 200 64 press 100 32
+scene button-loading 200 64
+scene field-error 372 120
+scene field-count 372 200
+scene search-clear 372 90
+scene password-toggle 372 90 press 351 50

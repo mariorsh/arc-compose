@@ -5,7 +5,10 @@ from PIL import Image, ImageChops, ImageDraw
 web, compose, out = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(out, exist_ok=True)
 FRAMES = [0, 40, 80, 120, 160, 200, 240, 320, 400, 560]
-SCENES = ["segmented", "switch", "switch-press", "button-morph", "button-press", "button-loading"]
+ENTRIES = [l.split() for l in open(os.path.join(os.path.dirname(__file__), "..", "scenes.txt")) if l.strip() and not l.startswith("#")]
+ONLY = __import__("re").compile(sys.argv[4] if len(sys.argv) > 4 else ".")
+PAGES = [e[1] for e in ENTRIES if e[0] == "page" and ONLY.search(e[1])]
+SCENES = [e[1] for e in ENTRIES if e[0] == "scene" and ONLY.search(e[1])]
 
 def score(a, b):
     d = ImageChops.difference(a.convert("RGB"), b.convert("RGB")).convert("L")
@@ -21,9 +24,11 @@ def sheet(pairs, path, label_w=0):
     s.save(path)
 
 for theme in ["light", "dark"]:
-    a = Image.open(f"{web}/gallery-{theme}.png"); b = Image.open(f"{compose}/gallery-{theme}.png")
-    sheet([(a, b)], f"{out}/gallery-{theme}.png")
-    print(f"gallery-{theme}: mean diff {score(a, b)[0]:.2f}%  pixels >12% off: {score(a, b)[1]:.2f}%")
+    for page in PAGES:
+        if not os.path.exists(f"{compose}/{page}-{theme}.png") or not os.path.exists(f"{web}/{page}-{theme}.png"): continue
+        a = Image.open(f"{web}/{page}-{theme}.png"); b = Image.open(f"{compose}/{page}-{theme}.png")
+        sheet([(a, b)], f"{out}/{page}-{theme}.png")
+        print(f"{page}-{theme}: mean diff {score(a, b)[0]:.2f}%  pixels >12% off: {score(a, b)[1]:.2f}%")
     for name in SCENES:
         if not os.path.exists(f"{compose}/{name}-{theme}.png"):
             continue

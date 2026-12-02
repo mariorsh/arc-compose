@@ -3,121 +3,84 @@ package arc.gallery
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.unit.dp
-import arc.compose.components.ArcButton
-import arc.compose.components.ArcButtonVariant
-import arc.compose.components.ArcSegment
-import arc.compose.components.ArcSegmentedControl
-import arc.compose.components.ArcSwitch
-import arc.compose.theme.ArcIcon
-import arc.compose.theme.ArcIconView
-import arc.compose.theme.ArcText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
 import arc.compose.theme.ArcTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Renders the gallery and the animation filmstrips with Android's own renderer, at the same sizes and frame times as
- * the desktop renderer (RenderShots.kt), so the Android output can go through tools/compare.py against the web original.
+ * Renders every page and scene of scenes.txt with Android's own renderer (hwui, through Robolectric's native graphics),
+ * at the sizes and frame times of the desktop renderer, so tools/compare.py can check Android against the web original.
  */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w420dp-h1120dp-xhdpi")
-class AndroidShotsTest {
+@Config(sdk = [35])
+class AndroidShotsTest(private val name: String, private val kind: String, private val w: Int, private val h: Int, private val pressX: Float, private val pressY: Float, private val dark: Boolean) {
+    /** Press point in dp, or null for a `changed` scene (floats, since the runner cannot pass an inline class). */
+    private val press: Offset? = if (pressX < 0f) null else Offset(pressX, pressY)
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val out = File(System.getProperty("arc.shotsDir") ?: "build/shots-android").apply { mkdirs() }
     private val frames = listOf(0, 40, 80, 120, 160, 200, 240, 320, 400, 560)
+    private val suffix get() = if (dark) "dark" else "light"
 
-    @Test fun galleryLight() = page(false)
-    @Test fun galleryDark() = page(true)
-
-    private fun page(dark: Boolean) {
-        rule.setContent { ArcTheme(dark = dark, reducedMotion = false) { GalleryPageForShots() } }
-        rule.waitForIdle()
-        rule.mainClock.advanceTimeBy(500)
-        save(capture(), File(out, "gallery-${if (dark) "dark" else "light"}.png"))
-    }
-
-    @Test fun segmentedLight() = segmented(false)
-    @Test fun segmentedDark() = segmented(true)
-    @Test fun switchLight() = switchToggle(false)
-    @Test fun switchDark() = switchToggle(true)
-    @Test fun buttonMorphLight() = buttonMorph(false)
-    @Test fun buttonMorphDark() = buttonMorph(true)
-    @Test fun buttonLoadingLight() = buttonLoading(false)
-    @Test fun buttonLoadingDark() = buttonLoading(true)
-
-    private fun segmented(dark: Boolean) {
-        val v = mutableStateOf("day")
-        strip("segmented", dark, 340, 64, { v.value = "year" }) {
-            ArcSegmentedControl(listOf(ArcSegment("day", "Day"), ArcSegment("week", "Week"), ArcSegment("month", "Month"), ArcSegment("year", "Year")), v.value, { v.value = it })
-        }
-    }
-
-    private fun switchToggle(dark: Boolean) {
-        val on = mutableStateOf(false)
-        strip("switch", dark, 120, 56, { on.value = true }) { ArcSwitch(on.value, { on.value = it }) }
-    }
-
-    private fun buttonMorph(dark: Boolean) {
-        val copied = mutableStateOf(false)
-        strip("button-morph", dark, 200, 64, { copied.value = true }) {
-            ArcButton(copied.value, {}, variant = ArcButtonVariant.Secondary) { done ->
-                ArcIconView(if (done) ArcIcon.Check else ArcIcon.Copy)
-                ArcText(if (done) "Copied" else "Copy link", maxLines = 1)
-            }
-        }
-    }
-
-    private fun buttonLoading(dark: Boolean) {
-        val loading = mutableStateOf(false)
-        strip("button-loading", dark, 200, 64, { loading.value = true }) { ArcButton("Save changes", {}, loading = loading.value) }
-    }
-
-    /** One composition per scene and theme: settle at rest, apply [change] at t = 0, then sample the frame clock. */
-    private fun strip(name: String, dark: Boolean, w: Int, h: Int, change: () -> Unit, content: @Composable () -> Unit) {
-        // The window is as wide as the scene, like the browser viewport, so width-based rules (max-width: 380px) agree.
-        org.robolectric.RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-xhdpi")
+    @Test fun render() {
+        // The window is as wide as the page or scene, like the browser viewport, so width-based rules agree.
+        RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-xhdpi")
         rule.activityRule.scenario.recreate()
+        if (kind == "page") page() else scene()
+    }
+
+    private fun page() {
+        val content = ReferenceScenes.pages.getValue(name)
+        rule.setContent { ArcTheme(dark = dark, reducedMotion = false) { content() } }
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(600)
+        save(crop(capture()), File(out, "$name-$suffix.png"))
+    }
+
+    private fun scene() {
+        val spec = ReferenceScenes.scenes.getValue(name)
+        val changed = mutableStateOf(false)
         rule.mainClock.autoAdvance = false
-        rule.setContent {
-            ArcTheme(dark = dark, reducedMotion = false) {
-                Box(Modifier.fillMaxSize().background(ArcTheme.colors.background), contentAlignment = Alignment.TopStart) {
-                    Box(Modifier.size(w.dp, h.dp), contentAlignment = Alignment.Center) { content() }
-                }
-            }
-        }
+        rule.setContent { ArcTheme(dark = dark, reducedMotion = false) { ReferenceScenes.Stage(spec, changed.value) } }
         rule.mainClock.advanceTimeBy(1000)
-        change()
+        if (press != null) rule.onRoot().performTouchInput { down(Offset(press.x * density, press.y * density)) }
+        else changed.value = true
         val images = mutableListOf<Bitmap>()
         var t = 0L
-        val d = rule.activity.resources.displayMetrics.density
+        var released = false
         for (f in frames) {
+            if (press != null && !released && f >= 160) {
+                rule.mainClock.advanceTimeBy(160 - t, ignoreFrameDuration = true); t = 160
+                rule.onRoot().performTouchInput { up() }
+                released = true
+            }
             // Frame 0 is the first frame that sees the change, as in the desktop renderer.
             if (f == 0) rule.mainClock.advanceTimeByFrame().also { t = 0 }
-            else { rule.mainClock.advanceTimeBy(f - t, ignoreFrameDuration = true); t = f.toLong() }
-            images += Bitmap.createBitmap(capture(), 0, 0, (w * d).toInt(), (h * d).toInt())
+            else if (f > t) { rule.mainClock.advanceTimeBy(f - t, ignoreFrameDuration = true); t = f.toLong() }
+            images += crop(capture())
         }
-        val stripBitmap = Bitmap.createBitmap(images[0].width, images.sumOf { it.height } + 2 * (images.size - 1), Bitmap.Config.ARGB_8888)
-        val c = Canvas(stripBitmap)
+        val strip = Bitmap.createBitmap(images[0].width, images.sumOf { it.height } + 2 * (images.size - 1), Bitmap.Config.ARGB_8888)
+        val c = Canvas(strip)
         c.drawColor(if (dark) android.graphics.Color.rgb(60, 60, 60) else android.graphics.Color.rgb(220, 220, 220))
         images.forEachIndexed { i, b -> c.drawBitmap(b, 0f, (i * (b.height + 2)).toFloat(), null) }
-        save(stripBitmap, File(out, "$name-${if (dark) "dark" else "light"}.png"))
+        save(strip, File(out, "$name-$suffix.png"))
+    }
+
+    private fun crop(b: Bitmap): Bitmap {
+        val d = rule.activity.resources.displayMetrics.density
+        return Bitmap.createBitmap(b, 0, 0, minOf(b.width, (w * d).toInt()), minOf(b.height, (h * d).toInt()))
     }
 
     private fun capture(): Bitmap {
@@ -129,4 +92,20 @@ class AndroidShotsTest {
     }
 
     private fun save(bitmap: Bitmap, file: File) = file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{6}")
+        fun parameters(): List<Array<Any?>> {
+            val file = File(System.getProperty("arc.scenes") ?: "../scenes.txt")
+            val only = Regex(System.getProperty("arc.only") ?: ".")
+            return file.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.flatMap { line ->
+                val p = line.split(Regex("\\s+"))
+                val px = if (p.size >= 7 && p[4] == "press") p[5].toFloat() else -1f
+                val py = if (p.size >= 7 && p[4] == "press") p[6].toFloat() else -1f
+                if (!only.containsMatchIn(p[1])) emptyList()
+                else listOf(false, true).map { dark -> arrayOf<Any?>(p[1], p[0], p[2].toInt(), p[3].toInt(), px, py, dark) }
+            }
+        }
+    }
 }
