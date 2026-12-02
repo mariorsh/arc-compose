@@ -7,6 +7,9 @@ import { Select } from "@/registry/components/select/select";
 import { Pencil, Copy, Archive, Trash2, MapPin } from "lucide-react";
 import { HoverCard, HoverCardProfile } from "@/registry/components/hover-card/hover-card";
 import { ContextMenu } from "@/registry/components/context-menu/context-menu";
+import Toast from "@/registry/components/toast/toast";
+import { Drawer, DrawerContent } from "@/registry/components/drawer/drawer";
+import { BottomSheet } from "@/registry/components/bottom-sheet/bottom-sheet";
 
 const menuItems = [{ label: "Rename", icon: <Pencil size={16} /> }, { label: "Duplicate", icon: <Copy size={16} /> }, { label: "Archive", icon: <Archive size={16} /> }, { label: "Delete", icon: <Trash2 size={16} />, destructive: true, separatorBefore: true }];
 const regions = [{ value: "eu", label: "Europe (Frankfurt)" }, { value: "us", label: "United States (Virginia)" }, { value: "ap", label: "Asia Pacific (Tokyo)" }, { value: "sa", label: "South America (São Paulo)", disabled: true }];
@@ -15,8 +18,11 @@ const note = { margin: 0, fontSize: 14, lineHeight: 1.4, color: "var(--text-seco
 
 // The dialog is compared open, at rest: Chrome stalls frames for it under virtual time, so its motion is not sampled.
 function DialogOpen() { return <div className="stage" style={{ width: "100vw", height: "100vh" }}><Button>Open</Button><Dialog open><DialogContent title="Delete project" description="This permanently removes the project and its files."><p style={note}>Type the project name to confirm.</p></DialogContent></Dialog></div>; }
-export const pages = { "dialog-open": DialogOpen };
+function DrawerOpen() { return <div className="stage" style={{ width: "100vw", height: "100vh" }}><Button>Open</Button><Drawer open><DrawerContent title="Filters" description="Narrow the list by status and owner."><p style={note}>Show archived projects too.</p></DrawerContent></Drawer></div>; }
+export const pages = { "dialog-open": DialogOpen, "drawer-open": DrawerOpen };
 export const scenes = {
+  "bottom-sheet": ({ changed }) => <><Button>Open</Button><BottomSheet open={changed} onOpenChange={() => {}} title="Share" description="Send this project to your team."><p style={note}>Anyone with the link can view it.</p></BottomSheet></>,
+  toast: ({ changed }) => <div style={{ width: "100%", padding: 24, boxSizing: "border-box" }}><Toast open={changed} title="Changes saved" description="Your profile is up to date." duration={0} /></div>,
   "hover-card": () => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24 }}><HoverCard openDelay={100} content={<HoverCardProfile name="Ada Lovelace" role="Analyst" bio="Writes the first algorithms meant for a machine." stats={[{ label: "Notes", value: 12 }, { label: "Followers", value: "2.4k" }]} />}><button type="button" style={{ font: "inherit", fontSize: 14, fontWeight: 500, background: "none", border: 0, padding: "4px 2px", color: "var(--accent-strong)" }}>@ada</button></HoverCard></div>,
   "context-menu": () => <div style={{ width: "100%", height: "100%" }}><ContextMenu items={menuItems}><div style={{ height: 300, display: "grid", placeItems: "center", color: "var(--text-muted)", fontSize: 14 }}>Right click anywhere</div></ContextMenu></div>,
   dropdown: () => <div style={{ alignSelf: "start", justifySelf: "end", padding: 24 }}><DropdownMenu label="Options" items={menuItems} /></div>,

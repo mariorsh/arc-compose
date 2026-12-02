@@ -46,6 +46,15 @@ private val regions = listOf(
 )
 
 val OverlayScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "bottom-sheet" to ReferenceScenes.Scene(alignTop = true) { changed ->
+        Box(Modifier.fillMaxWidth().height(640.dp), contentAlignment = Alignment.Center) { ArcButton("Open", {}) }
+        arc.compose.overlay.ArcBottomSheet(changed, {}, "Share", description = "Send this project to your team.") {
+            ArcText("Anyone with the link can view it.", style = note(), color = ArcTheme.colors.textSecondary)
+        }
+    },
+    "toast" to ReferenceScenes.Scene { changed ->
+        Box(Modifier.fillMaxWidth().padding(24.dp)) { arc.compose.components.ArcToast("Changes saved", description = "Your profile is up to date.", open = changed, durationMs = 0) }
+    },
     "hover-card" to ReferenceScenes.Scene(alignTop = true) {
         Box(Modifier.padding(24.dp)) {
             ArcHoverCard(openDelayMs = 100, trigger = { m ->
@@ -95,5 +104,13 @@ fun DialogOpenPage() {
     Box(Modifier.fillMaxSize().background(ArcTheme.colors.background), contentAlignment = Alignment.Center) { ArcButton("Open", {}) }
     ArcDialog(true, {}, "Delete project", description = "This permanently removes the project and its files.") {
         ArcText("Type the project name to confirm.", style = note(), color = ArcTheme.colors.textSecondary)
+    }
+}
+
+@Composable
+fun DrawerOpenPage() {
+    Box(Modifier.fillMaxSize().background(ArcTheme.colors.background), contentAlignment = Alignment.Center) { ArcButton("Open", {}) }
+    arc.compose.overlay.ArcDrawer(true, {}, "Filters", description = "Narrow the list by status and owner.") {
+        ArcText("Show archived projects too.", style = note(), color = ArcTheme.colors.textSecondary)
     }
 }
