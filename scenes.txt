@@ -83,3 +83,6 @@ scene theme-switch 300 100
 page otp 520 480
 scene otp-paste 420 140
 scene otp-error 420 160
+page hold 520 360
+scene hold-done 360 120
+scene hold-press 360 120 press 180 60

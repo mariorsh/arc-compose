@@ -23,6 +23,8 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcHoldToConfirm
+import arc.compose.components.ArcHoldTone
 import arc.compose.components.ArcOtpInput
 import arc.compose.components.ArcThemeSwitch
 import arc.compose.components.ArcThemeSwitchVariant
@@ -204,7 +206,20 @@ fun OtpPage() {
     }
 }
 
+@Composable
+fun HoldPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        ArcHoldToConfirm("Hold to delete project", {})
+        ArcHoldToConfirm("Hold to revoke access", {}, tone = ArcHoldTone.Danger)
+        ArcHoldToConfirm("Hold to publish", {}, tone = ArcHoldTone.Neutral)
+        ArcHoldToConfirm("Hold to delete project", {}, confirmedLabel = "Deleted", confirmed = true)
+        ArcHoldToConfirm("Hold to archive", {}, disabled = true)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "hold-done" to ReferenceScenes.Scene { changed -> ArcHoldToConfirm("Hold to delete project", {}, confirmedLabel = "Deleted", confirmed = changed) },
+    "hold-press" to ReferenceScenes.Scene { ArcHoldToConfirm("Hold to delete project", {}, tone = ArcHoldTone.Danger) },
     "otp-paste" to ReferenceScenes.Scene { changed -> ArcOtpInput(if (changed) "482193" else "", {}, "Code") },
     "otp-error" to ReferenceScenes.Scene { changed -> ArcOtpInput("482193", {}, "Code", error = if (changed) "That code has expired." else null) },
     "theme-switch" to ReferenceScenes.Scene { changed -> Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) { ArcThemeSwitch(changed, { _, _ -> }, Modifier.fillMaxHeight()); ArcThemeSwitch(changed, { _, _ -> }, iconOnly = true) } },

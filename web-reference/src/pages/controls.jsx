@@ -10,6 +10,7 @@ import { ChipGroup } from "@/registry/components/chip-group/chip-group";
 import { NumberField } from "@/registry/components/number-field/number-field";
 import { ThemeSwitch } from "@/registry/components/theme-switch/theme-switch";
 import { OtpInput } from "@/registry/components/otp-input/otp-input";
+import { HoldToConfirm } from "@/registry/components/hold-to-confirm/hold-to-confirm";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -129,8 +130,20 @@ function Otps() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps };
+function Holds() {
+  return <div className="page" style={{ gap: 16, alignItems: "flex-start" }}>
+    <HoldToConfirm label="Hold to delete project" onConfirm={() => {}} />
+    <HoldToConfirm label="Hold to revoke access" tone="danger" onConfirm={() => {}} />
+    <HoldToConfirm label="Hold to publish" tone="neutral" onConfirm={() => {}} />
+    <HoldToConfirm label="Hold to delete project" confirmedLabel="Deleted" confirmed onConfirm={() => {}} />
+    <HoldToConfirm label="Hold to archive" disabled onConfirm={() => {}} />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds };
 export const scenes = {
+  "hold-done": ({ changed }) => <HoldToConfirm label="Hold to delete project" confirmedLabel="Deleted" confirmed={changed} onConfirm={() => {}} />,
+  "hold-press": () => <HoldToConfirm label="Hold to delete project" tone="danger" onConfirm={() => {}} />,
   "otp-paste": ({ changed }) => <OtpInput label="Code" value={changed ? "482193" : ""} />,
   "otp-error": ({ changed }) => <OtpInput label="Code" value="482193" error={changed ? "That code has expired." : undefined} />,
   "theme-switch": ({ changed }) => <div style={{ display: "flex", gap: 12 }}><ThemeSwitch theme={changed ? "dark" : "light"} onThemeChange={() => {}} /><ThemeSwitch theme={changed ? "dark" : "light"} iconOnly onThemeChange={() => {}} /></div>,
