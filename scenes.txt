@@ -67,3 +67,7 @@ page slider 720 460
 scene slider-set 400 140
 scene slider-press 400 140 press 275 80
 scene slider-roll 400 140
+page rating 520 460
+scene rating-set 360 120
+scene rating-down 360 120
+scene rating-click 360 120 press 214 73

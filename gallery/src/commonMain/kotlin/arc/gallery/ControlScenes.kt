@@ -23,6 +23,8 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcRating
+import arc.compose.components.ArcRatingSize
 import arc.compose.components.ArcSlider
 import arc.compose.components.ArcRangeSlider
 import arc.compose.components.ArcSliderMark
@@ -122,7 +124,24 @@ fun SliderPage() {
     } }
 }
 
+@Composable
+fun RatingPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+        var a by remember { mutableStateOf(4f) }
+        ArcRating("Overall", a, { a = it })
+        var b by remember { mutableStateOf(0f) }
+        ArcRating("Delivery", b, { b = it }, size = ArcRatingSize.Sm, description = "Tap a star to rate.")
+        var c by remember { mutableStateOf(3.5f) }
+        ArcRating("Half stars", c, { c = it }, size = ArcRatingSize.Lg, allowHalf = true)
+        ArcRating("Read only", 2f, {}, readOnly = true)
+        ArcRating("Disabled", 3f, {}, disabled = true)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "rating-set" to ReferenceScenes.Scene { changed -> ArcRating("Overall", if (changed) 4f else 2f, {}, Modifier.width(260.dp)) },
+    "rating-down" to ReferenceScenes.Scene { changed -> ArcRating("Overall", if (changed) 1f else 4f, {}, Modifier.width(260.dp)) },
+    "rating-click" to ReferenceScenes.Scene { var v by remember { mutableStateOf(2f) }; ArcRating("Overall", v, { v = it }, Modifier.width(260.dp)) },
     "slider-set" to ReferenceScenes.Scene { changed -> ArcSlider("Volume", if (changed) 80f else 20f, {}, Modifier.width(320.dp)) },
     "slider-press" to ReferenceScenes.Scene { var v by remember { mutableStateOf(20f) }; ArcSlider("Volume", v, { v = it }, Modifier.width(320.dp)) },
     "slider-roll" to ReferenceScenes.Scene { changed -> ArcRangeSlider("Price", if (changed) 1000f to 2400f else 950f to 2600f, {}, Modifier.width(320.dp), min = 0f, max = 5000f, step = 50f, format = money) },

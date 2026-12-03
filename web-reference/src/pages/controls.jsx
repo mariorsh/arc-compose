@@ -5,6 +5,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/registry/components/toggle-group
 import { BillingToggle, BillingPrice } from "@/registry/components/billing-toggle/billing-toggle";
 import { Stepper } from "@/registry/components/stepper/stepper";
 import { Slider } from "@/registry/components/slider/slider";
+import { Rating } from "@/registry/components/rating/rating";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -74,8 +75,22 @@ function Sliders() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders };
+function Ratings() {
+  const [a, setA] = useState(4), [b, setB] = useState(0), [c, setC] = useState(3.5);
+  return <div className="page" style={{ gap: 28 }}>
+    <Rating label="Overall" value={a} onChange={setA} />
+    <Rating label="Delivery" value={b} onChange={setB} size="sm" description="Tap a star to rate." />
+    <Rating label="Half stars" value={c} onChange={setC} size="lg" allowHalf />
+    <Rating label="Read only" value={2} readOnly />
+    <Rating label="Disabled" value={3} disabled />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings };
 export const scenes = {
+  "rating-set": ({ changed }) => <div style={{ width: 260 }}><Rating label="Overall" value={changed ? 4 : 2} onChange={() => {}} /></div>,
+  "rating-down": ({ changed }) => <div style={{ width: 260 }}><Rating label="Overall" value={changed ? 1 : 4} onChange={() => {}} /></div>,
+  "rating-click": () => { const [v, setV] = useState(2); return <div style={{ width: 260 }}><Rating label="Overall" value={v} onChange={setV} /></div>; },
   "slider-set": ({ changed }) => <div style={{ width: 320 }}><Slider label="Volume" value={changed ? 80 : 20} onValueChange={() => {}} /></div>,
   "slider-press": () => { const [v, setV] = useState(20); return <div style={{ width: 320 }}><Slider label="Volume" value={v} onValueChange={setV} /></div>; },
   "slider-roll": ({ changed }) => <div style={{ width: 320 }}><Slider label="Price" value={changed ? [1000, 2400] : [950, 2600]} onValueChange={() => {}} min={0} max={5000} step={50} format={money} /></div>,

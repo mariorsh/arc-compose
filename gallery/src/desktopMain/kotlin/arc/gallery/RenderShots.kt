@@ -61,10 +61,17 @@ private fun filmstrip(file: File, spec: SceneSpec, dark: Boolean, s: ReferenceSc
     val scene = scene(spec.width, spec.height) { ArcTheme(dark = dark, reducedMotion = false) { ReferenceScenes.Stage(s, changed.value) } }
     val base = 1_000_000_000L
     var t = 0L
-    while (t <= base) { scene.render(t); t += 16_000_000 }
     val px = spec.press?.let { Offset(it.x * SCALE, it.y * SCALE) }
+    // Like the web capture, the pointer arrives 300ms before the press, so hover states have settled.
+    val approach = base - 300_000_000L
+    while (t <= base) {
+        if (px != null && t >= approach && t - 16_000_000 < approach) {
+            scene.sendPointerEvent(PointerEventType.Enter, px, timeMillis = t / 1_000_000)
+            scene.sendPointerEvent(PointerEventType.Move, px, timeMillis = t / 1_000_000)
+        }
+        scene.render(t); t += 16_000_000
+    }
     if (px != null) {
-        scene.sendPointerEvent(PointerEventType.Enter, px, timeMillis = base / 1_000_000)
         scene.sendPointerEvent(PointerEventType.Press, px, timeMillis = base / 1_000_000)
     } else if (spec.context != null) {
         val h = Offset(spec.context.x * SCALE, spec.context.y * SCALE)
