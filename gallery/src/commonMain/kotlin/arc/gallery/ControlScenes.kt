@@ -23,6 +23,8 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcChipGroup
+import arc.compose.components.ArcChipOption
 import arc.compose.components.ArcRating
 import arc.compose.components.ArcRatingSize
 import arc.compose.components.ArcSlider
@@ -138,7 +140,26 @@ fun RatingPage() {
     }
 }
 
+private val topics = listOf("Design", "Engineering", "Product", "Marketing", "Sales", "Research", "Support", "Operations", "Finance", "Legal").map { ArcChipOption(it.lowercase(), it) }
+private val chipSizes = listOf("XS", "S", "M", "L", "XL").map { ArcChipOption(it, it) }
+
+@Composable
+fun ChipsPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(372.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+            var a by remember { mutableStateOf(listOf("design", "product")) }
+            ArcChipGroup(topics.take(6), a, { a = it }, "Topics")
+            var b by remember { mutableStateOf(listOf("M")) }
+            ArcChipGroup(chipSizes, b, { b = it }, "Size", multiple = false)
+            var c by remember { mutableStateOf(listOf("research")) }
+            ArcChipGroup(topics, c, { c = it }, "Teams", maxVisible = 4)
+        }
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "chip-toggle" to ReferenceScenes.Scene { changed -> ArcChipGroup(topics.take(6), if (changed) listOf("design", "engineering", "sales") else listOf("design"), {}, "Topics", Modifier.width(340.dp)) },
+    "chip-more" to ReferenceScenes.Scene { var v by remember { mutableStateOf(listOf("research")) }; ArcChipGroup(topics, v, { v = it }, "Teams", Modifier.width(340.dp), maxVisible = 4) },
     "rating-set" to ReferenceScenes.Scene { changed -> ArcRating("Overall", if (changed) 4f else 2f, {}, Modifier.width(260.dp)) },
     "rating-down" to ReferenceScenes.Scene { changed -> ArcRating("Overall", if (changed) 1f else 4f, {}, Modifier.width(260.dp)) },
     "rating-click" to ReferenceScenes.Scene { var v by remember { mutableStateOf(2f) }; ArcRating("Overall", v, { v = it }, Modifier.width(260.dp)) },

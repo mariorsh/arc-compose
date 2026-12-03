@@ -71,3 +71,6 @@ page rating 520 460
 scene rating-set 360 120
 scene rating-down 360 120
 scene rating-click 360 120 press 214 73
+page chips 720 420
+scene chip-toggle 420 180
+scene chip-more 420 280 press 300 162

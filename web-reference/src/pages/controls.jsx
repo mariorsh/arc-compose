@@ -6,6 +6,7 @@ import { BillingToggle, BillingPrice } from "@/registry/components/billing-toggl
 import { Stepper } from "@/registry/components/stepper/stepper";
 import { Slider } from "@/registry/components/slider/slider";
 import { Rating } from "@/registry/components/rating/rating";
+import { ChipGroup } from "@/registry/components/chip-group/chip-group";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -86,8 +87,21 @@ function Ratings() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings };
+const topics = ["Design", "Engineering", "Product", "Marketing", "Sales", "Research", "Support", "Operations", "Finance", "Legal"].map(l => ({ value: l.toLowerCase(), label: l }));
+const sizes = ["XS", "S", "M", "L", "XL"].map(l => ({ value: l, label: l }));
+function Chips() {
+  const [a, setA] = useState(["design", "product"]), [b, setB] = useState(["M"]), [c, setC] = useState(["research"]);
+  return <div className="page" style={{ gap: 28, width: 420 }}>
+    <ChipGroup label="Topics" options={topics.slice(0, 6)} value={a} onValueChange={setA} />
+    <ChipGroup label="Size" options={sizes} value={b} onValueChange={setB} multiple={false} />
+    <ChipGroup label="Teams" options={topics} value={c} onValueChange={setC} maxVisible={4} />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips };
 export const scenes = {
+  "chip-toggle": ({ changed }) => <div style={{ width: 340 }}><ChipGroup label="Topics" options={topics.slice(0, 6)} value={changed ? ["design", "engineering", "sales"] : ["design"]} onValueChange={() => {}} /></div>,
+  "chip-more": () => { const [v, setV] = useState(["research"]); return <div style={{ width: 340 }}><ChipGroup label="Teams" options={topics} value={v} onValueChange={setV} maxVisible={4} /></div>; },
   "rating-set": ({ changed }) => <div style={{ width: 260 }}><Rating label="Overall" value={changed ? 4 : 2} onChange={() => {}} /></div>,
   "rating-down": ({ changed }) => <div style={{ width: 260 }}><Rating label="Overall" value={changed ? 1 : 4} onChange={() => {}} /></div>,
   "rating-click": () => { const [v, setV] = useState(2); return <div style={{ width: 260 }}><Rating label="Overall" value={v} onChange={setV} /></div>; },
