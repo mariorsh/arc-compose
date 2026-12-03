@@ -23,6 +23,8 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcNumberField
+import arc.compose.components.ArcNumberFieldSize
 import arc.compose.components.ArcChipGroup
 import arc.compose.components.ArcChipOption
 import arc.compose.components.ArcRating
@@ -157,7 +159,26 @@ fun ChipsPage() {
     }
 }
 
+private val seats: (Double) -> String = { if (it == 1.0) " seat" else " seats" }
+private val dollar: (Double) -> String = { "$" }
+
+@Composable
+fun NumbersPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        var a by remember { mutableStateOf(3.0) }
+        ArcNumberField("Seats", a, { a = it }, min = 1.0, max = 10.0, suffix = seats, description = "Billed per seat each month.")
+        var b by remember { mutableStateOf(1250.0) }
+        ArcNumberField("Budget", b, { b = it }, step = 50.0, prefix = dollar, scrub = true, size = ArcNumberFieldSize.Lg)
+        var c by remember { mutableStateOf(2.5) }
+        ArcNumberField("Ratio", c, { c = it }, step = 0.5, max = 5.0, size = ArcNumberFieldSize.Sm)
+        ArcNumberField("Disabled", 4.0, {}, disabled = true)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "number-roll" to ReferenceScenes.Scene { changed -> ArcNumberField("Budget", if (changed) 1000.0 else 950.0, {}, Modifier.width(240.dp), step = 50.0, prefix = dollar) },
+    "number-seats" to ReferenceScenes.Scene { changed -> ArcNumberField("Seats", if (changed) 2.0 else 1.0, {}, Modifier.width(240.dp), min = 1.0, max = 10.0, suffix = seats) },
+    "number-limit" to ReferenceScenes.Scene { var v by remember { mutableStateOf(10.0) }; ArcNumberField("Seats", v, { v = it }, Modifier.width(240.dp), min = 1.0, max = 10.0) },
     "chip-toggle" to ReferenceScenes.Scene { changed -> ArcChipGroup(topics.take(6), if (changed) listOf("design", "engineering", "sales") else listOf("design"), {}, "Topics", Modifier.width(340.dp)) },
     "chip-more" to ReferenceScenes.Scene { var v by remember { mutableStateOf(listOf("research")) }; ArcChipGroup(topics, v, { v = it }, "Teams", Modifier.width(340.dp), maxVisible = 4) },
     "rating-set" to ReferenceScenes.Scene { changed -> ArcRating("Overall", if (changed) 4f else 2f, {}, Modifier.width(260.dp)) },

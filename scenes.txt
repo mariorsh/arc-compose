@@ -74,3 +74,7 @@ scene rating-click 360 120 press 214 73
 page chips 720 420
 scene chip-toggle 420 180
 scene chip-more 420 280 press 300 162
+page number 520 520
+scene number-roll 300 140
+scene number-seats 300 140
+scene number-limit 300 140 press 205 84

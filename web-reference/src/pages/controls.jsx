@@ -7,6 +7,7 @@ import { Stepper } from "@/registry/components/stepper/stepper";
 import { Slider } from "@/registry/components/slider/slider";
 import { Rating } from "@/registry/components/rating/rating";
 import { ChipGroup } from "@/registry/components/chip-group/chip-group";
+import { NumberField } from "@/registry/components/number-field/number-field";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -98,8 +99,22 @@ function Chips() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips };
+const seats = n => n === 1 ? " seat" : " seats";
+function Numbers() {
+  const [a, setA] = useState(3), [b, setB] = useState(1250), [c, setC] = useState(2.5);
+  return <div className="page" style={{ gap: 24 }}>
+    <NumberField label="Seats" value={a} onValueChange={setA} min={1} max={10} suffix={seats} description="Billed per seat each month." />
+    <NumberField label="Budget" value={b} onValueChange={setB} step={50} prefix="$" scrub size="lg" />
+    <NumberField label="Ratio" value={c} onValueChange={setC} step={0.5} max={5} size="sm" />
+    <NumberField label="Disabled" defaultValue={4} disabled />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers };
 export const scenes = {
+  "number-roll": ({ changed }) => <div style={{ width: 240 }}><NumberField label="Budget" value={changed ? 1000 : 950} onValueChange={() => {}} step={50} prefix="$" /></div>,
+  "number-seats": ({ changed }) => <div style={{ width: 240 }}><NumberField label="Seats" value={changed ? 2 : 1} onValueChange={() => {}} min={1} max={10} suffix={seats} /></div>,
+  "number-limit": () => { const [v, setV] = useState(10); return <div style={{ width: 240 }}><NumberField label="Seats" value={v} onValueChange={setV} min={1} max={10} /></div>; },
   "chip-toggle": ({ changed }) => <div style={{ width: 340 }}><ChipGroup label="Topics" options={topics.slice(0, 6)} value={changed ? ["design", "engineering", "sales"] : ["design"]} onValueChange={() => {}} /></div>,
   "chip-more": () => { const [v, setV] = useState(["research"]); return <div style={{ width: 340 }}><ChipGroup label="Teams" options={topics} value={v} onValueChange={setV} maxVisible={4} /></div>; },
   "rating-set": ({ changed }) => <div style={{ width: 260 }}><Rating label="Overall" value={changed ? 4 : 2} onChange={() => {}} /></div>,
