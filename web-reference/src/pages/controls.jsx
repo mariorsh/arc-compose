@@ -11,6 +11,7 @@ import { NumberField } from "@/registry/components/number-field/number-field";
 import { ThemeSwitch } from "@/registry/components/theme-switch/theme-switch";
 import { OtpInput } from "@/registry/components/otp-input/otp-input";
 import { HoldToConfirm } from "@/registry/components/hold-to-confirm/hold-to-confirm";
+import { ActionButton } from "@/registry/components/action-button/action-button";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -140,8 +141,18 @@ function Holds() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds };
+const wait = ms => () => new Promise(r => setTimeout(r, ms));
+function Actions() {
+  return <div className="page" style={{ gap: 16, alignItems: "flex-start" }}>
+    <ActionButton label="Save changes" onAction={wait(800)} />
+    <ActionButton label="Publish" successLabel="Published" pendingLabel="Publishing" onAction={wait(800)} />
+    <ActionButton label="Save changes" disabled onAction={wait(800)} />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions };
 export const scenes = {
+  "action-run": () => <ActionButton label="Save changes" onAction={wait(200)} resetAfterMs={0} />,
   "hold-done": ({ changed }) => <HoldToConfirm label="Hold to delete project" confirmedLabel="Deleted" confirmed={changed} onConfirm={() => {}} />,
   "hold-press": () => <HoldToConfirm label="Hold to delete project" tone="danger" onConfirm={() => {}} />,
   "otp-paste": ({ changed }) => <OtpInput label="Code" value={changed ? "482193" : ""} />,

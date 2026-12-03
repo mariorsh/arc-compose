@@ -23,6 +23,8 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcActionButton
+import arc.compose.motion.frameDelay
 import arc.compose.components.ArcHoldToConfirm
 import arc.compose.components.ArcHoldTone
 import arc.compose.components.ArcOtpInput
@@ -217,7 +219,17 @@ fun HoldPage() {
     }
 }
 
+@Composable
+fun ActionPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        ArcActionButton("Save changes", { frameDelay(800) })
+        ArcActionButton("Publish", { frameDelay(800) }, successLabel = "Published", pendingLabel = "Publishing")
+        ArcActionButton("Save changes", { frameDelay(800) }, disabled = true)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "action-run" to ReferenceScenes.Scene { ArcActionButton("Save changes", { frameDelay(200) }, resetAfterMs = 0) },
     "hold-done" to ReferenceScenes.Scene { changed -> ArcHoldToConfirm("Hold to delete project", {}, confirmedLabel = "Deleted", confirmed = changed) },
     "hold-press" to ReferenceScenes.Scene { ArcHoldToConfirm("Hold to delete project", {}, tone = ArcHoldTone.Danger) },
     "otp-paste" to ReferenceScenes.Scene { changed -> ArcOtpInput(if (changed) "482193" else "", {}, "Code") },

@@ -86,3 +86,5 @@ scene otp-error 420 160
 page hold 520 360
 scene hold-done 360 120
 scene hold-press 360 120 press 180 60
+page action 520 240
+scene action-run 300 120 press 150 60
