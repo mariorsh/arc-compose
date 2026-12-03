@@ -14,7 +14,7 @@ Componentes portados (de 121), cada uno comparado frame a frame con el original 
 | 1 · Formulario y display | Input, Textarea, SearchField, PasswordField, Checkbox, RadioGroup, Progress, Skeleton, Badge, Avatar, AvatarGroup, Breadcrumb, Pagination, Alert, EmptyState |
 | 3 · Overlays | Popover, Tooltip, Dialog, DropdownMenu, Select, HoverCard, ContextMenu, Toast, ToastStack, Drawer, BottomSheet, CommandPalette, SplitButton, NotificationCenter, CookieConsent |
 | 2 · Texto animado | TextReveal, TextMorph, InViewTitle (5 variantes), AnimatedCounter, MetricCard, TextShimmer, SlotText, ExpandableText, Countdown |
-| 4 · Controles (en curso) | Tabs, ToggleGroup (single / multiple), BillingToggle + BillingPrice, CopyButton, Stepper, Slider (simple y rango), Rating, ChipGroup, NumberField, ThemeSwitch, OtpInput, HoldToConfirm, ActionButton |
+| 4 · Controles (en curso) | Tabs, ToggleGroup (single / multiple), BillingToggle + BillingPrice, CopyButton, Stepper, Slider (simple y rango), Rating, ChipGroup, NumberField, ThemeSwitch, OtpInput, HoldToConfirm, ActionButton, ActionSwap |
 
 Base compartida: tokens de color (OKLCH/OKLab exactos), sombras, radios, tipografía (Geist + Inter), tokens de movimiento
 (springs con la fórmula de Motion), 114 iconos Lucide generados desde `lucide-react`, y helpers de presencia

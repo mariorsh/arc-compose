@@ -88,3 +88,6 @@ scene hold-done 360 120
 scene hold-press 360 120 press 180 60
 page action 520 240
 scene action-run 300 120 press 150 60
+page swap 520 280
+scene swap-follow 300 120
+scene swap-fold 300 120 press 150 60

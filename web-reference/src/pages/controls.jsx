@@ -12,6 +12,8 @@ import { ThemeSwitch } from "@/registry/components/theme-switch/theme-switch";
 import { OtpInput } from "@/registry/components/otp-input/otp-input";
 import { HoldToConfirm } from "@/registry/components/hold-to-confirm/hold-to-confirm";
 import { ActionButton } from "@/registry/components/action-button/action-button";
+import { ActionSwap } from "@/registry/components/action-swap/action-swap";
+import { Plus as PlusIcon, Check as CheckIcon, Mail as MailIcon } from "lucide-react";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -150,8 +152,21 @@ function Actions() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions };
+const follow = [{ id: "follow", label: "Follow", icon: <PlusIcon size={16} strokeWidth={1.75} /> }, { id: "following", label: "Following", icon: <CheckIcon size={16} strokeWidth={1.75} />, tone: "success" }];
+const send = [{ id: "send", label: "Send invite", icon: <MailIcon size={16} strokeWidth={1.75} />, tone: "accent" }, { id: "sent", label: "Sent", icon: <CheckIcon size={16} strokeWidth={1.75} />, tone: "success" }];
+function Swaps() {
+  return <div className="page" style={{ gap: 16, alignItems: "flex-start" }}>
+    <ActionSwap states={follow} />
+    <ActionSwap states={follow} defaultValue="following" />
+    <ActionSwap states={send} size="sm" />
+    <ActionSwap states={[{ id: "a", label: "Archive", tone: "quiet" }, { id: "b", label: "Archived", tone: "warning" }]} size="lg" />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps };
 export const scenes = {
+  "swap-follow": ({ changed }) => <ActionSwap states={follow} value={changed ? "following" : "follow"} />,
+  "swap-fold": () => <ActionSwap states={send} onAction={wait(300)} />,
   "action-run": () => <ActionButton label="Save changes" onAction={wait(200)} resetAfterMs={0} />,
   "hold-done": ({ changed }) => <HoldToConfirm label="Hold to delete project" confirmedLabel="Deleted" confirmed={changed} onConfirm={() => {}} />,
   "hold-press": () => <HoldToConfirm label="Hold to delete project" tone="danger" onConfirm={() => {}} />,

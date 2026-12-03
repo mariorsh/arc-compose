@@ -23,6 +23,10 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcActionSwap
+import arc.compose.components.ArcActionSwapState
+import arc.compose.components.ArcActionSwapTone
+import arc.compose.components.ArcActionSwapSize
 import arc.compose.components.ArcActionButton
 import arc.compose.motion.frameDelay
 import arc.compose.components.ArcHoldToConfirm
@@ -228,7 +232,22 @@ fun ActionPage() {
     }
 }
 
+private val follow = listOf(ArcActionSwapState("follow", "Follow", ArcIcon.Plus), ArcActionSwapState("following", "Following", ArcIcon.Check, ArcActionSwapTone.Success))
+private val send = listOf(ArcActionSwapState("send", "Send invite", ArcIcon.Mail, ArcActionSwapTone.Accent), ArcActionSwapState("sent", "Sent", ArcIcon.Check, ArcActionSwapTone.Success))
+
+@Composable
+fun SwapPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        ArcActionSwap(follow)
+        ArcActionSwap(follow, value = "following")
+        ArcActionSwap(send, size = ArcActionSwapSize.Sm)
+        ArcActionSwap(listOf(ArcActionSwapState("a", "Archive", tone = ArcActionSwapTone.Quiet), ArcActionSwapState("b", "Archived", tone = ArcActionSwapTone.Warning)), size = ArcActionSwapSize.Lg)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "swap-follow" to ReferenceScenes.Scene { changed -> ArcActionSwap(follow, value = if (changed) "following" else "follow") },
+    "swap-fold" to ReferenceScenes.Scene { ArcActionSwap(send, onAction = { _, _ -> frameDelay(300) }) },
     "action-run" to ReferenceScenes.Scene { ArcActionButton("Save changes", { frameDelay(200) }, resetAfterMs = 0) },
     "hold-done" to ReferenceScenes.Scene { changed -> ArcHoldToConfirm("Hold to delete project", {}, confirmedLabel = "Deleted", confirmed = changed) },
     "hold-press" to ReferenceScenes.Scene { ArcHoldToConfirm("Hold to delete project", {}, tone = ArcHoldTone.Danger) },
