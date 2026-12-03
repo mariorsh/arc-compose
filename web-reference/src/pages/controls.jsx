@@ -9,6 +9,7 @@ import { Rating } from "@/registry/components/rating/rating";
 import { ChipGroup } from "@/registry/components/chip-group/chip-group";
 import { NumberField } from "@/registry/components/number-field/number-field";
 import { ThemeSwitch } from "@/registry/components/theme-switch/theme-switch";
+import { OtpInput } from "@/registry/components/otp-input/otp-input";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -118,8 +119,20 @@ function ThemeSwitches() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches };
+function Otps() {
+  const [a, setA] = useState(""), [b, setB] = useState("4821");
+  return <div className="page" style={{ gap: 24 }}>
+    <OtpInput label="Verification code" value={a} onChange={setA} description="We sent a code to your phone." />
+    <OtpInput label="Partial" value={b} onChange={setB} />
+    <OtpInput label="Rejected" value="123456" error="That code has expired." />
+    <OtpInput label="Disabled" value="12" length={4} disabled />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps };
 export const scenes = {
+  "otp-paste": ({ changed }) => <OtpInput label="Code" value={changed ? "482193" : ""} />,
+  "otp-error": ({ changed }) => <OtpInput label="Code" value="482193" error={changed ? "That code has expired." : undefined} />,
   "theme-switch": ({ changed }) => <div style={{ display: "flex", gap: 12 }}><ThemeSwitch theme={changed ? "dark" : "light"} onThemeChange={() => {}} /><ThemeSwitch theme={changed ? "dark" : "light"} iconOnly onThemeChange={() => {}} /></div>,
   "number-roll": ({ changed }) => <div style={{ width: 240 }}><NumberField label="Budget" value={changed ? 1000 : 950} onValueChange={() => {}} step={50} prefix="$" /></div>,
   "number-seats": ({ changed }) => <div style={{ width: 240 }}><NumberField label="Seats" value={changed ? 2 : 1} onValueChange={() => {}} min={1} max={10} suffix={seats} /></div>,

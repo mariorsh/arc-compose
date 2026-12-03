@@ -23,6 +23,7 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcOtpInput
 import arc.compose.components.ArcThemeSwitch
 import arc.compose.components.ArcThemeSwitchVariant
 import arc.compose.components.ArcNumberField
@@ -191,7 +192,21 @@ fun ThemeSwitchPage() {
     }
 }
 
+@Composable
+fun OtpPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        var a by remember { mutableStateOf("") }
+        ArcOtpInput(a, { a = it }, "Verification code", description = "We sent a code to your phone.")
+        var b by remember { mutableStateOf("4821") }
+        ArcOtpInput(b, { b = it }, "Partial")
+        ArcOtpInput("123456", {}, "Rejected", error = "That code has expired.")
+        ArcOtpInput("12", {}, "Disabled", length = 4, disabled = true)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "otp-paste" to ReferenceScenes.Scene { changed -> ArcOtpInput(if (changed) "482193" else "", {}, "Code") },
+    "otp-error" to ReferenceScenes.Scene { changed -> ArcOtpInput("482193", {}, "Code", error = if (changed) "That code has expired." else null) },
     "theme-switch" to ReferenceScenes.Scene { changed -> Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) { ArcThemeSwitch(changed, { _, _ -> }, Modifier.fillMaxHeight()); ArcThemeSwitch(changed, { _, _ -> }, iconOnly = true) } },
     "number-roll" to ReferenceScenes.Scene { changed -> ArcNumberField("Budget", if (changed) 1000.0 else 950.0, {}, Modifier.width(240.dp), step = 50.0, prefix = dollar) },
     "number-seats" to ReferenceScenes.Scene { changed -> ArcNumberField("Seats", if (changed) 2.0 else 1.0, {}, Modifier.width(240.dp), min = 1.0, max = 10.0, suffix = seats) },

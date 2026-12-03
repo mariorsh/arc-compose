@@ -80,3 +80,6 @@ scene number-seats 300 140
 scene number-limit 300 140 press 205 84
 page themeswitch 520 160
 scene theme-switch 300 100
+page otp 520 480
+scene otp-paste 420 140
+scene otp-error 420 160
