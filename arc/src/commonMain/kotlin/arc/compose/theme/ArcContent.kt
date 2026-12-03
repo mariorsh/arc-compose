@@ -36,7 +36,8 @@ fun ArcText(
     style: TextStyle = LocalArcTextStyle.current,
     color: Color = Color.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
-) = ArcText(AnnotatedString(text), modifier, style, color, maxLines)
+    overflow: TextOverflow = TextOverflow.Clip,
+) = ArcText(AnnotatedString(text), modifier, style, color, maxLines, overflow)
 
 /** [ArcText] for styled runs, such as matched letters in medium weight. */
 @Composable
@@ -46,6 +47,7 @@ fun ArcText(
     style: TextStyle = LocalArcTextStyle.current,
     color: Color = Color.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
 ) {
     val resolved = if (color.isSpecified) color else if (style.color.isSpecified) style.color else LocalArcContentColor.current.takeIf { it.isSpecified } ?: ArcTheme.colors.foreground
     var lines by remember { mutableIntStateOf(0) }
@@ -60,6 +62,6 @@ fun ArcText(
     BasicText(
         text, modifier.then(cssBox), style.copy(color = resolved),
         onTextLayout = { lines = it.lineCount },
-        overflow = TextOverflow.Clip, softWrap = maxLines != 1, maxLines = maxLines,
+        overflow = overflow, softWrap = maxLines != 1, maxLines = maxLines,
     )
 }

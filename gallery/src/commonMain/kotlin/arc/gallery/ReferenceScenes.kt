@@ -59,6 +59,7 @@ object ReferenceScenes {
         "swap" to { SwapPage() },
         "iconmorph" to { IconMorphPage() },
         "buttongroup" to { ButtonGroupPage() },
+        "confirm" to { ConfirmPage() },
     )
 
     /** `alignTop` scenes sit at the top of the frame and fill its width, like the web demos that wrap them in a full-width box. */

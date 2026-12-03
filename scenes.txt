@@ -99,3 +99,10 @@ scene bg-swap 420 120
 scene bg-hover 420 120 hover 200 60
 scene bg-press 420 120 press 200 60
 scene bg-menu 420 300 press 388 34
+page confirm 520 440
+scene confirm-open 420 120 press 210 60
+scene confirm-done 420 120
+scene confirm-pending 420 120
+scene confirm-shrink 420 120
+scene confirm-count 420 120 press 300 60
+scene confirm-hold 420 120 press 300 60

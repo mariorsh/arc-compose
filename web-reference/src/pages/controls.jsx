@@ -17,6 +17,7 @@ import { Plus as PlusIcon, Check as CheckIcon, Mail as MailIcon } from "lucide-r
 import { IconMorph } from "@/registry/components/icon-morph/icon-morph";
 import { ButtonGroup } from "@/registry/components/button-group/button-group";
 import { Pencil as PencilIcon, Link as LinkIcon, Download as DownloadIcon, Copy as CopyIcon, Trash2 as TrashIcon, Archive as ArchiveIcon, Undo2 as UndoIcon, Redo2 as RedoIcon } from "lucide-react";
+import { ConfirmMorph } from "@/registry/components/confirm-morph/confirm-morph";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -186,8 +187,26 @@ function ButtonGroups() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups };
+const noTimeout = { confirmTimeout: 0, resultTimeout: 0 };
+function Confirms() {
+  return <div className="page" style={{ gap: 16, alignItems: "flex-start" }}>
+    <ConfirmMorph label="Delete project" icon={bgIcon(TrashIcon)} {...noTimeout} />
+    <ConfirmMorph label="Delete project" prompt="Delete 3 files?" defaultState="confirming" {...noTimeout} />
+    <ConfirmMorph label="Archive" tone="neutral" confirmLabel="Archive" defaultState="confirming" {...noTimeout} />
+    <ConfirmMorph label="Delete project" defaultState="done" onUndo={() => {}} {...noTimeout} />
+    <ConfirmMorph label="Delete project" defaultState="error" {...noTimeout} />
+    <ConfirmMorph label="Delete project" icon={bgIcon(TrashIcon)} disabled {...noTimeout} />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms };
 export const scenes = {
+  "confirm-open": () => <ConfirmMorph label="Delete project" icon={bgIcon(TrashIcon)} {...noTimeout} />,
+  "confirm-done": ({ changed }) => <ConfirmMorph label="Delete project" state={changed ? "done" : "confirming"} onUndo={() => {}} {...noTimeout} />,
+  "confirm-pending": ({ changed }) => <ConfirmMorph label="Delete project" state={changed ? "pending" : "confirming"} {...noTimeout} />,
+  "confirm-shrink": ({ changed }) => <ConfirmMorph label="Delete project" icon={bgIcon(TrashIcon)} state={changed ? "idle" : "confirming"} {...noTimeout} />,
+  "confirm-count": () => <ConfirmMorph label="Delete project" defaultState="confirming" confirmMode="countdown" {...noTimeout} />,
+  "confirm-hold": () => <ConfirmMorph label="Delete project" defaultState="confirming" confirmMode="hold" {...noTimeout} />,
   "bg-swap": ({ changed }) => <ButtonGroup label="Document" items={bgDoc(changed)} />,
   "bg-hover": () => <ButtonGroup label="Document" items={bgDoc(false)} menu={bgMenu} />,
   "bg-press": () => <ButtonGroup label="Document" items={bgDoc(false)} menu={bgMenu} />,

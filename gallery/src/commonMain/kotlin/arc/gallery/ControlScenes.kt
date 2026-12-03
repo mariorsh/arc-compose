@@ -24,6 +24,10 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcConfirmMorph
+import arc.compose.components.ArcConfirmMorphState
+import arc.compose.components.ArcConfirmMode
+import arc.compose.components.ArcConfirmTone
 import arc.compose.components.ArcButtonGroup
 import arc.compose.components.ArcButtonGroupItem
 import arc.compose.components.ArcButtonGroupMenu
@@ -284,7 +288,25 @@ fun ButtonGroupPage() {
     }
 }
 
+@Composable
+fun ConfirmPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        ArcConfirmMorph("Delete project", icon = ArcIcon.Trash2, confirmTimeoutMs = 0, resultTimeoutMs = 0)
+        ArcConfirmMorph("Delete project", prompt = "Delete 3 files?", defaultState = ArcConfirmMorphState.Confirming, confirmTimeoutMs = 0, resultTimeoutMs = 0)
+        ArcConfirmMorph("Archive", tone = ArcConfirmTone.Neutral, confirmLabel = "Archive", defaultState = ArcConfirmMorphState.Confirming, confirmTimeoutMs = 0, resultTimeoutMs = 0)
+        ArcConfirmMorph("Delete project", defaultState = ArcConfirmMorphState.Done, onUndo = {}, confirmTimeoutMs = 0, resultTimeoutMs = 0)
+        ArcConfirmMorph("Delete project", defaultState = ArcConfirmMorphState.Error, confirmTimeoutMs = 0, resultTimeoutMs = 0)
+        ArcConfirmMorph("Delete project", icon = ArcIcon.Trash2, disabled = true, confirmTimeoutMs = 0, resultTimeoutMs = 0)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "confirm-open" to ReferenceScenes.Scene { ArcConfirmMorph("Delete project", icon = ArcIcon.Trash2, confirmTimeoutMs = 0, resultTimeoutMs = 0) },
+    "confirm-done" to ReferenceScenes.Scene { changed -> ArcConfirmMorph("Delete project", state = if (changed) ArcConfirmMorphState.Done else ArcConfirmMorphState.Confirming, onUndo = {}, confirmTimeoutMs = 0, resultTimeoutMs = 0) },
+    "confirm-pending" to ReferenceScenes.Scene { changed -> ArcConfirmMorph("Delete project", state = if (changed) ArcConfirmMorphState.Pending else ArcConfirmMorphState.Confirming, confirmTimeoutMs = 0, resultTimeoutMs = 0) },
+    "confirm-shrink" to ReferenceScenes.Scene { changed -> ArcConfirmMorph("Delete project", icon = ArcIcon.Trash2, state = if (changed) ArcConfirmMorphState.Idle else ArcConfirmMorphState.Confirming, confirmTimeoutMs = 0, resultTimeoutMs = 0) },
+    "confirm-count" to ReferenceScenes.Scene { ArcConfirmMorph("Delete project", defaultState = ArcConfirmMorphState.Confirming, confirmMode = ArcConfirmMode.Countdown, confirmTimeoutMs = 0, resultTimeoutMs = 0) },
+    "confirm-hold" to ReferenceScenes.Scene { ArcConfirmMorph("Delete project", defaultState = ArcConfirmMorphState.Confirming, confirmMode = ArcConfirmMode.Hold, confirmTimeoutMs = 0, resultTimeoutMs = 0) },
     "bg-swap" to ReferenceScenes.Scene { changed -> ArcButtonGroup(bgDoc(changed), "Document") },
     "bg-hover" to ReferenceScenes.Scene { ArcButtonGroup(bgDoc(false), "Document", menu = bgMenu) },
     "bg-press" to ReferenceScenes.Scene { ArcButtonGroup(bgDoc(false), "Document", menu = bgMenu) },
