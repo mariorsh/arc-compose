@@ -125,6 +125,25 @@ fun <S> ArcButton(
     isIconOnly: (S) -> Boolean = { false },
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.(S) -> Unit,
+) = ArcButtonCore(state, onClick, modifier, variant, size, enabled, loading, isIconOnly, interactionSource, content = content)
+
+/** The button with the knobs other components restyle it through (ThemeSwitch's hover border, its 38dp square). */
+@Composable
+internal fun <S> ArcButtonCore(
+    state: S,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    variant: ArcButtonVariant,
+    size: ArcButtonSize,
+    enabled: Boolean,
+    loading: Boolean,
+    isIconOnly: (S) -> Boolean,
+    interactionSource: MutableInteractionSource?,
+    hoverBorder: Color? = null,
+    hoverShadow: Boolean = true,
+    radius: Dp = ArcRadius.control,
+    square: Dp? = null,
+    content: @Composable RowScope.(S) -> Unit,
 ) {
     val colors = ArcTheme.colors
     val reduced = ArcTheme.reducedMotion
@@ -133,9 +152,11 @@ fun <S> ArcButton(
     val hovered by source.collectIsHoveredAsState()
     val pressed by source.collectIsPressedAsState()
     val inert = !enabled || loading
-    val shape = RoundedCornerShape(ArcRadius.control)
+    val shape = RoundedCornerShape(radius)
 
-    val target = look(colors, variant, !enabled, hovered && enabled, pressed && enabled)
+    val target = look(colors, variant, !enabled, hovered && enabled, pressed && enabled).let {
+        if (hovered && enabled && (hoverBorder != null || !hoverShadow)) Look(it.content, it.background, hoverBorder ?: it.border, it.opacity, if (hoverShadow) it.shadow else 0f) else it
+    }
     val fast = ArcMotion.tween<Color>(ArcMotion.Duration.fast)
     val contentColor by animateColorAsState(target.content, if (reduced) snap() else fast)
     val background by animateColorAsState(target.background, if (reduced) snap() else fast)
@@ -174,9 +195,9 @@ fun <S> ArcButton(
             .border(1.dp, border, shape)
             .hoverable(source, enabled)
             .clickable(source, indication = null, enabled = enabled, role = Role.Button) { if (!loading) onClick() }
-            .defaultMinSize(minHeight = size.height)
-            // CSS padding sits inside the 1px border.
-            .padding(horizontal = size.paddingX + 1.dp),
+            .then(if (square != null) Modifier.size(square) else Modifier.defaultMinSize(minHeight = size.height)
+                // CSS padding sits inside the 1px border.
+                .padding(horizontal = size.paddingX + 1.dp)),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalArcContentColor provides contentColor, LocalArcTextStyle provides textStyle) {

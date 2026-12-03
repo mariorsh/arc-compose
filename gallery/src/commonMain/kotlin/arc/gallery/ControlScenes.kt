@@ -23,6 +23,8 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcThemeSwitch
+import arc.compose.components.ArcThemeSwitchVariant
 import arc.compose.components.ArcNumberField
 import arc.compose.components.ArcNumberFieldSize
 import arc.compose.components.ArcChipGroup
@@ -39,6 +41,9 @@ import arc.compose.components.ArcStepperOrientation
 import arc.compose.components.ArcCopyButton
 import arc.compose.components.ArcCopyVariant
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import arc.compose.components.ArcTabs
 import arc.compose.components.ArcToggleGroup
 import arc.compose.components.ArcToggleGroupMultiple
@@ -175,7 +180,19 @@ fun NumbersPage() {
     }
 }
 
+@Composable
+fun ThemeSwitchPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { ArcThemeSwitch(false, { _, _ -> }); ArcThemeSwitch(true, { _, _ -> }) }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ArcThemeSwitch(false, { _, _ -> }, iconOnly = true); ArcThemeSwitch(true, { _, _ -> }, iconOnly = true)
+            ArcThemeSwitch(true, { _, _ -> }, variant = ArcThemeSwitchVariant.Eclipse, iconOnly = true); ArcThemeSwitch(true, { _, _ -> }, variant = ArcThemeSwitchVariant.Rise, iconOnly = true)
+        }
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "theme-switch" to ReferenceScenes.Scene { changed -> Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) { ArcThemeSwitch(changed, { _, _ -> }, Modifier.fillMaxHeight()); ArcThemeSwitch(changed, { _, _ -> }, iconOnly = true) } },
     "number-roll" to ReferenceScenes.Scene { changed -> ArcNumberField("Budget", if (changed) 1000.0 else 950.0, {}, Modifier.width(240.dp), step = 50.0, prefix = dollar) },
     "number-seats" to ReferenceScenes.Scene { changed -> ArcNumberField("Seats", if (changed) 2.0 else 1.0, {}, Modifier.width(240.dp), min = 1.0, max = 10.0, suffix = seats) },
     "number-limit" to ReferenceScenes.Scene { var v by remember { mutableStateOf(10.0) }; ArcNumberField("Seats", v, { v = it }, Modifier.width(240.dp), min = 1.0, max = 10.0) },

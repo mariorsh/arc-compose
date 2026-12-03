@@ -78,3 +78,5 @@ page number 520 520
 scene number-roll 300 140
 scene number-seats 300 140
 scene number-limit 300 140 press 205 84
+page themeswitch 520 160
+scene theme-switch 300 100

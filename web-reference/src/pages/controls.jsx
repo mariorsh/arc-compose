@@ -8,6 +8,7 @@ import { Slider } from "@/registry/components/slider/slider";
 import { Rating } from "@/registry/components/rating/rating";
 import { ChipGroup } from "@/registry/components/chip-group/chip-group";
 import { NumberField } from "@/registry/components/number-field/number-field";
+import { ThemeSwitch } from "@/registry/components/theme-switch/theme-switch";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -110,8 +111,16 @@ function Numbers() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers };
+function ThemeSwitches() {
+  return <div className="page" style={{ gap: 16 }}>
+    <div style={{ display: "flex", gap: 12 }}><ThemeSwitch theme="light" onThemeChange={() => {}} /><ThemeSwitch theme="dark" onThemeChange={() => {}} /></div>
+    <div style={{ display: "flex", gap: 12 }}><ThemeSwitch theme="light" iconOnly onThemeChange={() => {}} /><ThemeSwitch theme="dark" iconOnly onThemeChange={() => {}} /><ThemeSwitch theme="dark" variant="eclipse" iconOnly onThemeChange={() => {}} /><ThemeSwitch theme="dark" variant="rise" iconOnly onThemeChange={() => {}} /></div>
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches };
 export const scenes = {
+  "theme-switch": ({ changed }) => <div style={{ display: "flex", gap: 12 }}><ThemeSwitch theme={changed ? "dark" : "light"} onThemeChange={() => {}} /><ThemeSwitch theme={changed ? "dark" : "light"} iconOnly onThemeChange={() => {}} /></div>,
   "number-roll": ({ changed }) => <div style={{ width: 240 }}><NumberField label="Budget" value={changed ? 1000 : 950} onValueChange={() => {}} step={50} prefix="$" /></div>,
   "number-seats": ({ changed }) => <div style={{ width: 240 }}><NumberField label="Seats" value={changed ? 2 : 1} onValueChange={() => {}} min={1} max={10} suffix={seats} /></div>,
   "number-limit": () => { const [v, setV] = useState(10); return <div style={{ width: 240 }}><NumberField label="Seats" value={v} onValueChange={setV} min={1} max={10} /></div>; },

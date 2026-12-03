@@ -31,6 +31,8 @@ data class MotionFrame(
     val scaleX: Float = 1f,
     val scaleY: Float = 1f,
     val blur: Dp = 0.dp,
+    /** Degrees, clockwise. */
+    val rotate: Float = 0f,
 ) {
     companion object { val Rest = MotionFrame() }
 }
@@ -62,6 +64,7 @@ fun Modifier.motionFrame(frame: () -> MotionFrame, origin: TransformOrigin = Tra
     translationY = f.y.toPx()
     scaleX = f.scale * f.scaleX
     scaleY = f.scale * f.scaleY
+    rotationZ = f.rotate
     transformOrigin = origin
     val r = cssBlurRadiusPx(f.blur)
     renderEffect = if (r > .01f) BlurEffect(r, r, TileMode.Decal) else null
@@ -100,6 +103,7 @@ fun AnimatedVisibilityScope.presence(
             scaleX = pick(m, 1f, ::lerp, initial.scaleX, exit.scaleX),
             scaleY = pick(m, 1f, ::lerp, initial.scaleY, exit.scaleY),
             blur = pick(b, 0.dp, ::lerp, initial.blur, exit.blur).coerceAtLeast(0.dp),
+            rotate = pick(m, 0f, ::lerp, initial.rotate, exit.rotate),
         )
     }, origin)
 }
