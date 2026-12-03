@@ -131,7 +131,8 @@ fun ArcDropdownMenu(label: String, items: List<ArcMenuItem>, modifier: Modifier 
 }
 
 @Composable
-internal fun MenuPanel(open: Boolean, setOpen: (Boolean) -> Unit, anchor: AnchorState, items: List<ArcMenuItem>, reduced: Boolean, sideOffset: androidx.compose.ui.unit.Dp = 6.dp) {
+internal fun MenuPanel(open: Boolean, setOpen: (Boolean) -> Unit, anchor: AnchorState, items: List<ArcMenuItem>, reduced: Boolean, sideOffset: androidx.compose.ui.unit.Dp = 6.dp,
+    align: ArcAlign = ArcAlign.End, alignShift: androidx.compose.ui.unit.Dp = 0.dp, minWidth: androidx.compose.ui.unit.Dp = 192.dp) {
     val c = ArcTheme.colors
     val density = LocalDensity.current
     var placedSide by remember { mutableStateOf(ArcSide.Bottom) }
@@ -161,12 +162,13 @@ internal fun MenuPanel(open: Boolean, setOpen: (Boolean) -> Unit, anchor: Anchor
         shown = true
         ha.animateTo(1f, tween(if (reduced) 0 else 80))
     }
-    FloatingPanel(anchor, ArcSide.Bottom, ArcAlign.End, sideOffset, 12.dp, z = 60f) { s, origin ->
+    FloatingPanel(anchor, ArcSide.Bottom, align, sideOffset, 12.dp, z = 60f) { s, origin ->
+        val shift = with(density) { alignShift.toPx() } * if (align == ArcAlign.Start) -1f else 1f
         placedSide = s
         Box(
             Modifier.onGloballyPositioned { panel = it }
-                .graphicsLayer { alpha = motion.alpha.value; translationX = motion.x.value; translationY = motion.y.value; scaleX = motion.scale.value; scaleY = motion.scale.value; transformOrigin = origin }
-                .widthIn(min = 192.dp).boxShadow(ArcTheme.shadows.floating, shape).background(c.surfaceRaised, shape).border(1.dp, c.border, shape).padding(5.dp + 1.dp),
+                .graphicsLayer { alpha = motion.alpha.value; translationX = motion.x.value + shift; translationY = motion.y.value; scaleX = motion.scale.value; scaleY = motion.scale.value; transformOrigin = origin }
+                .widthIn(min = minWidth).boxShadow(ArcTheme.shadows.floating, shape).background(c.surfaceRaised, shape).border(1.dp, c.border, shape).padding(5.dp + 1.dp),
         ) {
             val danger = hoveredIndex?.let { items.getOrNull(it)?.destructive } == true
             Box(Modifier.matchParentSize()) {

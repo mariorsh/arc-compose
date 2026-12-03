@@ -15,6 +15,8 @@ import { ActionButton } from "@/registry/components/action-button/action-button"
 import { ActionSwap } from "@/registry/components/action-swap/action-swap";
 import { Plus as PlusIcon, Check as CheckIcon, Mail as MailIcon } from "lucide-react";
 import { IconMorph } from "@/registry/components/icon-morph/icon-morph";
+import { ButtonGroup } from "@/registry/components/button-group/button-group";
+import { Pencil as PencilIcon, Link as LinkIcon, Download as DownloadIcon, Copy as CopyIcon, Trash2 as TrashIcon, Archive as ArchiveIcon, Undo2 as UndoIcon, Redo2 as RedoIcon } from "lucide-react";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -170,8 +172,26 @@ function IconMorphs() {
   return <div className="page" style={{ gap: 24 }}><MorphRow on={false} /><MorphRow on /></div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs };
+const bgIcon = C => <C size={16} strokeWidth={1.75} />;
+const bgMenu = { label: "More actions", items: [{ id: "dup", label: "Duplicate", icon: bgIcon(CopyIcon) }, { id: "arc", label: "Archive", icon: bgIcon(ArchiveIcon) }, { id: "del", label: "Delete", icon: bgIcon(TrashIcon), destructive: true }] };
+const bgDoc = (changed) => [{ id: "edit", label: "Edit", icon: bgIcon(PencilIcon) }, { id: "link", label: changed ? "Copied" : "Copy link", reserve: ["Copied"], icon: bgIcon(changed ? CheckIcon : LinkIcon) }, { id: "export", label: changed ? "Exported as PDF" : "Export", icon: bgIcon(DownloadIcon) }];
+function ButtonGroups() {
+  return <div className="page" style={{ gap: 16, alignItems: "flex-start" }}>
+    <ButtonGroup label="Document" items={bgDoc(false)} menu={bgMenu} />
+    <ButtonGroup label="Publish" variant="solid" items={[{ id: "save", label: "Save" }, { id: "preview", label: "Preview" }, { id: "share", label: "Share" }]} menu={bgMenu} />
+    <ButtonGroup label="Format" size="sm" items={[{ id: "b", label: "Bold", icon: bgIcon(Bold), iconOnly: true }, { id: "i", label: "Italic", icon: bgIcon(Italic), iconOnly: true }, { id: "u", label: "Underline", icon: bgIcon(Underline), iconOnly: true }]} />
+    <ButtonGroup label="History" size="sm" items={[{ id: "undo", label: "Undo", icon: bgIcon(UndoIcon) }, { id: "redo", label: "Redo", icon: bgIcon(RedoIcon), disabled: true }]} />
+    <ButtonGroup label="Item" orientation="vertical" items={[{ id: "edit", label: "Edit", icon: bgIcon(PencilIcon) }, { id: "dup", label: "Duplicate", icon: bgIcon(CopyIcon) }, { id: "del", label: "Delete", icon: bgIcon(TrashIcon) }]} />
+    <ButtonGroup label="Off" disabled items={[{ id: "a", label: "Previous" }, { id: "b", label: "Next" }]} />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups };
 export const scenes = {
+  "bg-swap": ({ changed }) => <ButtonGroup label="Document" items={bgDoc(changed)} />,
+  "bg-hover": () => <ButtonGroup label="Document" items={bgDoc(false)} menu={bgMenu} />,
+  "bg-press": () => <ButtonGroup label="Document" items={bgDoc(false)} menu={bgMenu} />,
+  "bg-menu": () => <div style={{ alignSelf: "start", justifySelf: "end", padding: 12 }}><ButtonGroup label="Document" items={bgDoc(false)} menu={bgMenu} /></div>,
   "icon-morph": ({ changed }) => <MorphRow on={changed} />,
   "icon-morph-back": ({ changed }) => <MorphRow on={!changed} />,
   "swap-follow": ({ changed }) => <ActionSwap states={follow} value={changed ? "following" : "follow"} />,

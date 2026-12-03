@@ -94,3 +94,8 @@ scene swap-fold 300 120 press 150 60
 page iconmorph 520 160
 scene icon-morph 460 80
 scene icon-morph-back 460 80
+page buttongroup 520 520
+scene bg-swap 420 120
+scene bg-hover 420 120 hover 200 60
+scene bg-press 420 120 press 200 60
+scene bg-menu 420 300 press 388 34

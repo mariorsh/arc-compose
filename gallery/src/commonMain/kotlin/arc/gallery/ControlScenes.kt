@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -23,6 +24,12 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcButtonGroup
+import arc.compose.components.ArcButtonGroupItem
+import arc.compose.components.ArcButtonGroupMenu
+import arc.compose.components.ArcButtonGroupVariant
+import arc.compose.components.ArcButtonGroupSize
+import arc.compose.components.ArcButtonGroupOrientation
 import arc.compose.components.ArcIconMorph
 import arc.compose.components.ArcIconMorphName
 import arc.compose.components.ArcActionSwap
@@ -255,7 +262,35 @@ fun IconMorphPage() {
     Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) { MorphRow(false); MorphRow(true) }
 }
 
+private val bgMenu = ArcButtonGroupMenu("More actions", listOf(
+    arc.compose.overlay.ArcMenuItem("Duplicate", icon = ArcIcon.Copy), arc.compose.overlay.ArcMenuItem("Archive", icon = ArcIcon.Archive),
+    arc.compose.overlay.ArcMenuItem("Delete", icon = ArcIcon.Trash2, destructive = true),
+))
+private fun bgDoc(changed: Boolean) = listOf(
+    ArcButtonGroupItem("edit", "Edit", ArcIcon.Pencil),
+    ArcButtonGroupItem("link", if (changed) "Copied" else "Copy link", if (changed) ArcIcon.Check else ArcIcon.Link, reserve = listOf("Copied")),
+    ArcButtonGroupItem("export", if (changed) "Exported as PDF" else "Export", ArcIcon.Download),
+)
+
+@Composable
+fun ButtonGroupPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        ArcButtonGroup(bgDoc(false), "Document", menu = bgMenu)
+        ArcButtonGroup(listOf(ArcButtonGroupItem("save", "Save"), ArcButtonGroupItem("preview", "Preview"), ArcButtonGroupItem("share", "Share")), "Publish", variant = ArcButtonGroupVariant.Solid, menu = bgMenu)
+        ArcButtonGroup(listOf(ArcButtonGroupItem("b", "Bold", ArcIcon.Bold, iconOnly = true), ArcButtonGroupItem("i", "Italic", ArcIcon.Italic, iconOnly = true), ArcButtonGroupItem("u", "Underline", ArcIcon.Underline, iconOnly = true)), "Format", size = ArcButtonGroupSize.Sm)
+        ArcButtonGroup(listOf(ArcButtonGroupItem("undo", "Undo", ArcIcon.Undo2), ArcButtonGroupItem("redo", "Redo", ArcIcon.Redo2, disabled = true)), "History", size = ArcButtonGroupSize.Sm)
+        ArcButtonGroup(listOf(ArcButtonGroupItem("edit", "Edit", ArcIcon.Pencil), ArcButtonGroupItem("dup", "Duplicate", ArcIcon.Copy), ArcButtonGroupItem("del", "Delete", ArcIcon.Trash2)), "Item", orientation = ArcButtonGroupOrientation.Vertical)
+        ArcButtonGroup(listOf(ArcButtonGroupItem("a", "Previous"), ArcButtonGroupItem("b", "Next")), "Off", disabled = true)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "bg-swap" to ReferenceScenes.Scene { changed -> ArcButtonGroup(bgDoc(changed), "Document") },
+    "bg-hover" to ReferenceScenes.Scene { ArcButtonGroup(bgDoc(false), "Document", menu = bgMenu) },
+    "bg-press" to ReferenceScenes.Scene { ArcButtonGroup(bgDoc(false), "Document", menu = bgMenu) },
+    "bg-menu" to ReferenceScenes.Scene(alignTop = true) {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.TopEnd) { ArcButtonGroup(bgDoc(false), "Document", menu = bgMenu) }
+    },
     "icon-morph" to ReferenceScenes.Scene { changed -> MorphRow(changed) },
     "icon-morph-back" to ReferenceScenes.Scene { changed -> MorphRow(!changed) },
     "swap-follow" to ReferenceScenes.Scene { changed -> ArcActionSwap(follow, value = if (changed) "following" else "follow") },
