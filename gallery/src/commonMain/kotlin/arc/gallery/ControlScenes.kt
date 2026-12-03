@@ -23,6 +23,8 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcIconMorph
+import arc.compose.components.ArcIconMorphName
 import arc.compose.components.ArcActionSwap
 import arc.compose.components.ArcActionSwapState
 import arc.compose.components.ArcActionSwapTone
@@ -245,7 +247,17 @@ fun SwapPage() {
     }
 }
 
+@Composable
+private fun MorphRow(on: Boolean) = Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { ArcIconMorphName.entries.forEach { ArcIconMorph(it, on, size = 32.dp) } }
+
+@Composable
+fun IconMorphPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) { MorphRow(false); MorphRow(true) }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "icon-morph" to ReferenceScenes.Scene { changed -> MorphRow(changed) },
+    "icon-morph-back" to ReferenceScenes.Scene { changed -> MorphRow(!changed) },
     "swap-follow" to ReferenceScenes.Scene { changed -> ArcActionSwap(follow, value = if (changed) "following" else "follow") },
     "swap-fold" to ReferenceScenes.Scene { ArcActionSwap(send, onAction = { _, _ -> frameDelay(300) }) },
     "action-run" to ReferenceScenes.Scene { ArcActionButton("Save changes", { frameDelay(200) }, resetAfterMs = 0) },

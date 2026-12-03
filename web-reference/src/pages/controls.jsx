@@ -14,6 +14,7 @@ import { HoldToConfirm } from "@/registry/components/hold-to-confirm/hold-to-con
 import { ActionButton } from "@/registry/components/action-button/action-button";
 import { ActionSwap } from "@/registry/components/action-swap/action-swap";
 import { Plus as PlusIcon, Check as CheckIcon, Mail as MailIcon } from "lucide-react";
+import { IconMorph } from "@/registry/components/icon-morph/icon-morph";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -163,8 +164,16 @@ function Swaps() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps };
+const morphNames = ["menu", "play", "plus", "copy", "theme", "chevron", "bell", "heart"];
+const MorphRow = ({ on }) => <div style={{ display: "flex", gap: 20, color: "var(--foreground)" }}>{morphNames.map(n => <IconMorph key={n} name={n} state={on} size={32} />)}</div>;
+function IconMorphs() {
+  return <div className="page" style={{ gap: 24 }}><MorphRow on={false} /><MorphRow on /></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs };
 export const scenes = {
+  "icon-morph": ({ changed }) => <MorphRow on={changed} />,
+  "icon-morph-back": ({ changed }) => <MorphRow on={!changed} />,
   "swap-follow": ({ changed }) => <ActionSwap states={follow} value={changed ? "following" : "follow"} />,
   "swap-fold": () => <ActionSwap states={send} onAction={wait(300)} />,
   "action-run": () => <ActionButton label="Save changes" onAction={wait(200)} resetAfterMs={0} />,
