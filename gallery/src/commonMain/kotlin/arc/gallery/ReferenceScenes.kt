@@ -67,6 +67,7 @@ object ReferenceScenes {
         "elasticslider" to { ElasticSliderPage() },
         "rulerslider" to { RulerSliderPage() },
         "rangehistogram" to { RangeHistogramPage() },
+        "calendar" to { CalendarPage() },
     )
 
     /** `alignTop` scenes sit at the top of the frame and fill its width, like the web demos that wrap them in a full-width box. */

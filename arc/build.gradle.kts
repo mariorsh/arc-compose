@@ -18,6 +18,7 @@ kotlin {
             api(compose.foundation)
             api(compose.ui)
             implementation(compose.components.resources)
+            api("org.jetbrains.kotlinx:kotlinx-datetime:0.6.2")
         }
     }
 }

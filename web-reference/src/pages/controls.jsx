@@ -29,6 +29,7 @@ import { ElasticSlider } from "@/registry/components/elastic-slider/elastic-slid
 import { Minus as MinusIcon, Plus as PlusIcon2 } from "lucide-react";
 import { RulerSlider } from "@/registry/components/ruler-slider/ruler-slider";
 import { RangeHistogramSlider } from "@/registry/components/range-histogram-slider/range-histogram-slider";
+import { Calendar } from "@/registry/components/calendar/calendar";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -324,8 +325,20 @@ function RangeHistograms() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms };
+function Calendars() {
+  const [a, setA] = useState(new Date(2025, 2, 12)), [b, setB] = useState(new Date(2025, 2, 18));
+  return <div className="page" style={{ flexDirection: "row", gap: 40, alignItems: "flex-start" }}>
+    <div style={{ width: 328 }}><Calendar value={a} onChange={setA} showToday /></div>
+    <div style={{ width: 328 }}><Calendar value={b} onChange={setB} minDate={new Date(2025, 2, 5)} disabledDates={d => d.getDay() === 0 || d.getDay() === 6} /></div>
+  </div>;
+}
+function CalPick() { const [v, setV] = useState(new Date(2025, 2, 12)); return <div style={{ width: 328, "--focus-outline": "transparent" }}><Calendar value={v} onChange={setV} /></div>; }
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars };
 export const scenes = {
+  "cal-pick": () => <CalPick />,
+  "cal-next": () => <CalPick />,
+  "cal-month": ({ changed }) => <div style={{ width: 328 }}><Calendar value={new Date(2025, 2, 12)} month={changed ? new Date(2025, 3, 1) : new Date(2025, 2, 1)} onChange={() => {}} /></div>,
   "hs-set": ({ changed }) => <div style={{ width: 320 }}><RangeHistogramSlider label="Price" data={hsData} min={0} max={1000} step={10} value={changed ? [300, 600] : [200, 700]} onValueChange={() => {}} format={hsMoney} /></div>,
   "hs-press": () => <div style={{ width: 320, "--focus-outline": "transparent" }}><RangeHistogramSlider label="Price" data={hsData} min={0} max={1000} step={10} defaultValue={[200, 700]} format={hsMoney} /></div>,
   "rs-set": ({ changed }) => <div style={{ width: 320 }}><RulerSlider label="Height" value={changed ? 182 : 170} onValueChange={() => {}} min={100} max={220} unit="cm" /></div>,

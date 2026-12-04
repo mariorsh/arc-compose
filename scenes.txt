@@ -138,3 +138,7 @@ scene rs-tap 400 200 press 240 136
 page rangehistogram 520 640
 scene hs-set 400 200
 scene hs-press 400 200 press 304 100
+page calendar 760 440
+scene cal-pick 400 420 press 247 320
+scene cal-next 400 420 press 354 48
+scene cal-month 400 420

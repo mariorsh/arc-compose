@@ -24,6 +24,9 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcCalendar
+import arc.compose.components.weekday
+import kotlinx.datetime.LocalDate
 import arc.compose.components.ArcRangeHistogramSlider
 import arc.compose.components.ArcRulerSlider
 import arc.compose.components.ArcElasticSlider
@@ -462,7 +465,25 @@ fun RangeHistogramPage() {
     }
 }
 
+@Composable
+fun CalendarPage() {
+    var a by remember { mutableStateOf(LocalDate(2025, 3, 12)) }
+    var b by remember { mutableStateOf(LocalDate(2025, 3, 18)) }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+            ArcCalendar(Modifier.width(328.dp), value = a, onChange = { a = it }, showToday = true)
+            ArcCalendar(Modifier.width(328.dp), value = b, onChange = { b = it }, minDate = LocalDate(2025, 3, 5), disabledDates = { it.weekday == 0 || it.weekday == 6 })
+        }
+    }
+}
+
+@Composable
+private fun CalPick() { var v by remember { mutableStateOf(LocalDate(2025, 3, 12)) }; ArcCalendar(Modifier.width(328.dp), value = v, onChange = { v = it }) }
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "cal-pick" to ReferenceScenes.Scene { CalPick() },
+    "cal-next" to ReferenceScenes.Scene { CalPick() },
+    "cal-month" to ReferenceScenes.Scene { changed -> ArcCalendar(Modifier.width(328.dp), value = LocalDate(2025, 3, 12), month = if (changed) LocalDate(2025, 4, 1) else LocalDate(2025, 3, 1), onChange = {}) },
     "hs-set" to ReferenceScenes.Scene { changed -> ArcRangeHistogramSlider("Price", hsData, Modifier.width(320.dp), min = 0f, max = 1000f, step = 10f, value = if (changed) 300f to 600f else 200f to 700f, onValueChange = {}, format = hsMoney) },
     "hs-press" to ReferenceScenes.Scene { ArcRangeHistogramSlider("Price", hsData, Modifier.width(320.dp), min = 0f, max = 1000f, step = 10f, defaultValue = 200f to 700f, format = hsMoney) },
     "rs-set" to ReferenceScenes.Scene { changed -> ArcRulerSlider("Height", Modifier.width(320.dp), value = if (changed) 182f else 170f, onValueChange = {}, min = 100f, max = 220f, unit = "cm") },
