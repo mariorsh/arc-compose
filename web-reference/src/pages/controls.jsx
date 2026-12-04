@@ -40,6 +40,7 @@ import { PhoneInput } from "@/registry/components/phone-input/phone-input";
 import { ScrubInput } from "@/registry/components/scrub-input/scrub-input";
 import { MentionInput } from "@/registry/components/mention-input/mention-input";
 import { ColorPicker } from "@/registry/components/color-picker/color-picker";
+import { PasswordStrength } from "@/registry/components/password-strength/password-strength";
 import { InlineEdit } from "@/registry/components/inline-edit/inline-edit";
 import { ShortcutRecorder, ShortcutKeys, ShortcutList } from "@/registry/components/shortcut-recorder/shortcut-recorder";
 import { MultiSelect } from "@/registry/components/multi-select/multi-select";
@@ -598,8 +599,27 @@ function IeScene({ edit, draft, typed, escape, fail, multiline, value = "Northwi
 }
 const IE_BODY = "A quieter onboarding for teams moving over.";
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs, mentioninput: MentionInputs, colorpicker: ColorPickers, shortcutrecorder: ShortcutRecorders, inlineedit: InlineEdits, shortcutlist: () => <div className="page"><SlScene /></div> };
+function PasswordStrengths() {
+  return <div className="page" style={{ gap: 28, width: 380 }}>
+    <PasswordStrength label="New password" placeholder="At least 12 characters" />
+    <PasswordStrength label="Confirm" defaultValue="Tr0ub4dor&3x" />
+  </div>;
+}
+function PwScene({ value, error, revealed }) {
+  return <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}>
+    {value === undefined ? <PasswordStrength label="New password" defaultValue="Tr0ub4dor&3x" /> : <PasswordStrength label="New password" value={value} onValueChange={() => {}} error={error} revealed={revealed} />}
+  </div></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs, mentioninput: MentionInputs, colorpicker: ColorPickers, shortcutrecorder: ShortcutRecorders, inlineedit: InlineEdits, passwordstrength: PasswordStrengths, shortcutlist: () => <div className="page"><SlScene /></div> };
 export const scenes = {
+  "pw-type": ({ changed }) => <PwScene value={changed ? "abcdefgh" : "abc"} />,
+  "pw-strong": ({ changed }) => <PwScene value={changed ? "Abcdefgh12!x" : "Abcdefgh"} />,
+  "pw-clear": ({ changed }) => <PwScene value={changed ? "" : "Abcdefgh12!x"} />,
+  "pw-roll": ({ changed }) => <PwScene value={changed ? "abcd" : "a"} />,
+  "pw-reveal": () => <PwScene />,
+  "pw-shown": ({ changed }) => <PwScene value="Tr0ub4dor&3x" revealed={changed} />,
+  "pw-error": ({ changed }) => <PwScene value="Abcdefgh12!x" error={changed ? "You used this password before. Pick a new one." : undefined} />,
   "ie-edit": () => <IeScene />,
   "ie-type": ({ changed }) => <IeScene edit typed={changed ? " beta" : null} />,
   "ie-save": () => <IeScene edit draft="Northwind relaunch" />,

@@ -82,6 +82,7 @@ object ReferenceScenes {
         "shortcutrecorder" to { ShortcutRecorderPage() },
         "shortcutlist" to { ShortcutListPage() },
         "inlineedit" to { InlineEditPage() },
+        "passwordstrength" to { PasswordStrengthPage() },
     )
 
     /** `alignTop` scenes sit at the top of the frame and fill its width, like the web demos that wrap them in a full-width box. */

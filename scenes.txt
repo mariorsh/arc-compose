@@ -222,3 +222,11 @@ scene ie-invalid 420 160 press 145 42
 scene ie-cancel 420 160
 scene ie-multi 420 200
 scene ie-value 420 160
+page passwordstrength 380 460
+scene pw-type 370 260
+scene pw-strong 370 260
+scene pw-clear 370 260
+scene pw-roll 370 260
+scene pw-reveal 370 260 press 321 74
+scene pw-shown 370 260
+scene pw-error 370 280

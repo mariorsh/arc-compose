@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import arc.compose.components.ArcShortcutRecorder
+import arc.compose.components.ArcPasswordStrength
 import arc.compose.components.ArcInlineEdit
 import arc.compose.components.ArcInlineEditController
 import arc.compose.components.ArcInlineEditVariant
@@ -860,7 +861,32 @@ private fun IeScene(edit: Boolean = false, draft: String? = null, typed: String?
     }
 }
 
+@Composable
+fun PasswordStrengthPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).width(332.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+            ArcPasswordStrength("New password", placeholder = "At least 12 characters")
+            ArcPasswordStrength("Confirm", defaultValue = "Tr0ub4dor&3x")
+        }
+    }
+}
+
+@Composable
+private fun PwScene(value: String? = null, error: String? = null, revealed: Boolean? = null) {
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp).width(320.dp)) {
+        if (value == null) ArcPasswordStrength("New password", defaultValue = "Tr0ub4dor&3x")
+        else ArcPasswordStrength("New password", value = value, error = error, revealed = revealed)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "pw-type" to ReferenceScenes.Scene(alignTop = true) { changed -> PwScene(if (changed) "abcdefgh" else "abc") },
+    "pw-strong" to ReferenceScenes.Scene(alignTop = true) { changed -> PwScene(if (changed) "Abcdefgh12!x" else "Abcdefgh") },
+    "pw-clear" to ReferenceScenes.Scene(alignTop = true) { changed -> PwScene(if (changed) "" else "Abcdefgh12!x") },
+    "pw-roll" to ReferenceScenes.Scene(alignTop = true) { changed -> PwScene(if (changed) "abcd" else "a") },
+    "pw-reveal" to ReferenceScenes.Scene(alignTop = true) { PwScene() },
+    "pw-shown" to ReferenceScenes.Scene(alignTop = true) { changed -> PwScene("Tr0ub4dor&3x", revealed = changed) },
+    "pw-error" to ReferenceScenes.Scene(alignTop = true) { changed -> PwScene("Abcdefgh12!x", error = if (changed) "You used this password before. Pick a new one." else null) },
     "ie-edit" to ReferenceScenes.Scene(alignTop = true) { IeScene() },
     "ie-type" to ReferenceScenes.Scene(alignTop = true) { changed -> IeScene(edit = true, typed = if (changed) " beta" else null) },
     "ie-save" to ReferenceScenes.Scene(alignTop = true) { IeScene(edit = true, draft = "Northwind relaunch") },
