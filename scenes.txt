@@ -158,3 +158,7 @@ page timepicker 520 360
 scene tp-open 400 400 press 100 74
 scene tp-pick 400 400 press 160 262
 scene tp-change 400 120
+page taginput 520 360
+scene tag-add 400 200
+scene tag-remove 400 200
+scene tag-pick 400 200 press 60 74

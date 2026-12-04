@@ -33,6 +33,7 @@ import { Calendar } from "@/registry/components/calendar/calendar";
 import { DatePicker } from "@/registry/components/date-picker/date-picker";
 import { DateRangePicker, defaultDateRangePresets } from "@/registry/components/date-range-picker/date-range-picker";
 import { TimePicker } from "@/registry/components/time-picker/time-picker";
+import { TagInput } from "@/registry/components/tag-input/tag-input";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -385,8 +386,20 @@ function TpScene({ open }) {
   return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}><TimePicker label="Start time" value={v} onChange={setV} /></div></div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers };
+function TagInputs() {
+  return <div className="page" style={{ gap: 24, width: 368 }}>
+    <TagInput label="Topics" defaultValue={["Design", "Motion", "Research"]} description="Press Enter to add a topic." />
+    <TagInput label="Labels" />
+  </div>;
+}
+const tagBase = ["Design", "Motion", "Research"];
+const TagScene = ({ value }) => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}><TagInput label="Topics" value={value} /></div></div>;
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs };
 export const scenes = {
+  "tag-add": ({ changed }) => <TagScene value={changed ? [...tagBase, "Prototype"] : tagBase} />,
+  "tag-remove": ({ changed }) => <TagScene value={changed ? ["Design", "Research"] : tagBase} />,
+  "tag-pick": () => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}><TagInput label="Topics" defaultValue={tagBase} /></div></div>,
   "tp-open": () => <TpScene />,
   "tp-pick": () => <TpScene open />,
   "tp-change": ({ changed }) => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex" }}><div style={{ width: 320 }}><TimePicker label="Start time" value={changed ? "08:15" : "09:00"} /></div></div>,

@@ -24,6 +24,7 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.fields.ArcTagInput
 import arc.compose.components.ArcTimePicker
 import arc.compose.components.ArcDateRangePicker
 import arc.compose.components.ArcDateRange
@@ -546,7 +547,27 @@ private fun TpScene(open: Boolean) {
     androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcTimePicker("Start time", Modifier.width(320.dp), value = v, onChange = { v = it }, defaultOpen = open) }
 }
 
+@Composable
+fun TagInputPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            ArcTagInput("Topics", defaultValue = listOf("Design", "Motion", "Research"), description = "Press Enter to add a topic.")
+            ArcTagInput("Labels")
+        }
+    }
+}
+
+private val tagBase = listOf("Design", "Motion", "Research")
+
+@Composable
+private fun TagScene(value: List<String>?) {
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcTagInput("Topics", Modifier.width(320.dp), value = value, defaultValue = tagBase) }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "tag-add" to ReferenceScenes.Scene(alignTop = true) { changed -> TagScene(if (changed) tagBase + "Prototype" else tagBase) },
+    "tag-remove" to ReferenceScenes.Scene(alignTop = true) { changed -> TagScene(if (changed) listOf("Design", "Research") else tagBase) },
+    "tag-pick" to ReferenceScenes.Scene(alignTop = true) { TagScene(null) },
     "tp-open" to ReferenceScenes.Scene(alignTop = true) { TpScene(false) },
     "tp-pick" to ReferenceScenes.Scene(alignTop = true) { TpScene(true) },
     "tp-change" to ReferenceScenes.Scene(alignTop = true) { changed -> androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcTimePicker("Start time", Modifier.width(320.dp), value = if (changed) "08:15" else "09:00") } },
