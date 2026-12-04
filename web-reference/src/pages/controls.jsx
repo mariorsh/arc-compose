@@ -23,6 +23,7 @@ import { CircleDashed as CircleDashedIcon, CircleDot as CircleDotIcon, CircleChe
 import { useEffect as useEffectMs, useRef as useRefMs } from "react";
 import { ExpandingSearch } from "@/registry/components/expanding-search/expanding-search";
 import { FileText as FileTextIcon, Folder as FolderIcon, Users as UsersIcon } from "lucide-react";
+import { ExpandingButtonGroup } from "@/registry/components/expanding-button-group/expanding-button-group";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -256,8 +257,27 @@ function ExpandingSearches() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches };
+const ebgItems = (disabled = false) => [
+  { id: "edit", label: "Edit", icon: <PencilIcon /> },
+  { id: "copy", label: "Copy", doneLabel: "Copied", icon: <CopyIcon /> },
+  { id: "archive", label: "Archive", doneLabel: "Archived", icon: <ArchiveIcon />, disabled },
+  { id: "delete", label: "Delete", icon: <TrashIcon />, tone: "danger" },
+];
+const ebgTop = { alignSelf: "start", justifySelf: "start", padding: 24, display: "flex" };
+function ExpandingButtonGroups() {
+  return <div className="page" style={{ gap: 24, alignItems: "flex-start" }}>
+    <ExpandingButtonGroup label="Message actions" items={ebgItems()} />
+    <ExpandingButtonGroup label="Message actions" items={ebgItems()} size="sm" />
+    <ExpandingButtonGroup label="Message actions" items={ebgItems(true)} defaultExpanded="archive" />
+    <ExpandingButtonGroup label="Message actions" items={ebgItems()} defaultExpanded="delete" />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups };
 export const scenes = {
+  "ebg-hover": () => <div style={ebgTop}><ExpandingButtonGroup label="Message actions" items={ebgItems()} /></div>,
+  "ebg-done": () => <div style={ebgTop}><ExpandingButtonGroup label="Message actions" items={ebgItems()} /></div>,
+  "ebg-danger": () => <div style={ebgTop}><ExpandingButtonGroup label="Message actions" items={ebgItems()} /></div>,
   "es-open": () => <div style={esLane}><ExpandingSearch label="Search projects and docs" items={esItems} suggestions={esRecent} /></div>,
   "es-type": ({ changed }) => <div style={esLane}><EsOpen query={changed ? "d" : ""} /></div>,
   "es-refine": ({ changed }) => <div style={esLane}><EsOpen query={changed ? "de" : "d"} /></div>,

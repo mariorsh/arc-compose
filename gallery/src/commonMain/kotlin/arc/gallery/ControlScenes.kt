@@ -24,6 +24,10 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcExpandingButtonGroup
+import arc.compose.components.ArcExpandingButtonGroupItem
+import arc.compose.components.ArcExpandingButtonGroupSize
+import arc.compose.components.ArcExpandingButtonGroupTone
 import arc.compose.components.ArcExpandingSearch
 import arc.compose.components.ArcExpandingSearchItem
 import arc.compose.components.ArcExpandingSearchAnchor
@@ -361,7 +365,30 @@ fun ExpandingSearchPage() {
     }
 }
 
+private fun ebgItems(disabled: Boolean = false) = listOf(
+    ArcExpandingButtonGroupItem("edit", "Edit", ArcIcon.Pencil),
+    ArcExpandingButtonGroupItem("copy", "Copy", ArcIcon.Copy, doneLabel = "Copied"),
+    ArcExpandingButtonGroupItem("archive", "Archive", ArcIcon.Archive, doneLabel = "Archived", disabled = disabled),
+    ArcExpandingButtonGroupItem("delete", "Delete", ArcIcon.Trash2, tone = ArcExpandingButtonGroupTone.Danger),
+)
+
+@Composable
+private fun EbgTop(content: @Composable () -> Unit) = androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { content() }
+
+@Composable
+fun ExpandingButtonGroupPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        ArcExpandingButtonGroup(ebgItems(), "Message actions")
+        ArcExpandingButtonGroup(ebgItems(), "Message actions", size = ArcExpandingButtonGroupSize.Sm)
+        ArcExpandingButtonGroup(ebgItems(true), "Message actions", defaultExpanded = "archive")
+        ArcExpandingButtonGroup(ebgItems(), "Message actions", defaultExpanded = "delete")
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "ebg-hover" to ReferenceScenes.Scene(alignTop = true) { EbgTop { ArcExpandingButtonGroup(ebgItems(), "Message actions") } },
+    "ebg-done" to ReferenceScenes.Scene(alignTop = true) { EbgTop { ArcExpandingButtonGroup(ebgItems(), "Message actions") } },
+    "ebg-danger" to ReferenceScenes.Scene(alignTop = true) { EbgTop { ArcExpandingButtonGroup(ebgItems(), "Message actions") } },
     "es-open" to ReferenceScenes.Scene(alignTop = true) { EsLane { ArcExpandingSearch("Search projects and docs", esItems, suggestions = esRecent) } },
     "es-type" to ReferenceScenes.Scene(alignTop = true) { changed -> EsLane { EsOpen(if (changed) "d" else "") } },
     "es-refine" to ReferenceScenes.Scene(alignTop = true) { changed -> EsLane { EsOpen(if (changed) "de" else "d") } },
