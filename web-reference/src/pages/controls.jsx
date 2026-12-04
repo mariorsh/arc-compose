@@ -38,6 +38,7 @@ import { Combobox } from "@/registry/components/combobox/combobox";
 import { MoneyInput } from "@/registry/components/money-input/money-input";
 import { PhoneInput } from "@/registry/components/phone-input/phone-input";
 import { ScrubInput } from "@/registry/components/scrub-input/scrub-input";
+import { MentionInput } from "@/registry/components/mention-input/mention-input";
 import { MultiSelect } from "@/registry/components/multi-select/multi-select";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
@@ -471,8 +472,50 @@ function SiScene({ value, defaultValue = 64, units }) {
   </div></div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs };
+const MN_PEOPLE = [
+  { id: "ada", name: "Ada Lovelace", role: "Engineering lead" },
+  { id: "grace", name: "Grace Hopper", role: "Compiler team" },
+  { id: "alan", name: "Alan Turing", role: "Research" },
+  { id: "katherine", name: "Katherine Johnson", role: "Flight analysis" },
+  { id: "margaret", name: "Margaret Hamilton", role: "Apollo software" },
+  { id: "linus", name: "Linus Torvalds", role: "Kernel" },
+];
+const MN_CHANNELS = [
+  { id: "design", name: "design", description: "Critiques and reviews", members: 24 },
+  { id: "engineering", name: "engineering", description: "Builds, releases, incidents", members: 112 },
+  { id: "launch", name: "launch", description: "Launch week planning", members: 18 },
+  { id: "random", name: "random", members: 230 },
+];
+const MN_TEXT = "Thanks @Ada Lovelace, can you post in #design?";
+const MN_VALUE = { text: MN_TEXT, mentions: [
+  { kind: "person", id: "ada", label: "Ada Lovelace", start: 7, end: 20 },
+  { kind: "channel", id: "design", label: "design", start: 38, end: 45 },
+] };
+function MentionInputs() {
+  return <div className="page" style={{ gap: 16, width: 408 }}>
+    <MentionInput aria-label="Comment" people={MN_PEOPLE} channels={MN_CHANNELS} defaultValue={MN_VALUE} />
+    <MentionInput aria-label="Reply" people={MN_PEOPLE} channels={MN_CHANNELS} placeholder="Write a reply, @ to mention" />
+    <MentionInput aria-label="Note" people={MN_PEOPLE} channels={MN_CHANNELS} placeholder="Add a note" minRows={3} />
+    <MentionInput aria-label="Locked" people={MN_PEOPLE} defaultValue={{ text: "Read only", mentions: [] }} disabled />
+  </div>;
+}
+function MnScene({ base, typed }) {
+  // Types like a person: React's onSelect does not run for a programmatic focus, so only input moves the caret.
+  const ref = useRefMs(null);
+  useEffectMs(() => { const area = ref.current?.querySelector("textarea"); if (area) { area.focus(); area.setSelectionRange(area.value.length, area.value.length); } }, []);
+  useEffectMs(() => { if (typed) document.execCommand("insertText", false, typed); }, [typed]);
+  return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 360 }}>
+    <MentionInput aria-label="Comment" people={MN_PEOPLE} channels={MN_CHANNELS} defaultValue={{ text: base, mentions: [] }} />
+  </div></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs, mentioninput: MentionInputs };
 export const scenes = {
+  "mn-open": ({ changed }) => <MnScene base="Ping " typed={changed ? "@" : null} />,
+  "mn-filter": ({ changed }) => <MnScene base="Ping " typed={changed ? "gr" : "@"} />,
+  "mn-channel": ({ changed }) => <MnScene base="Shipping to " typed={changed ? "#" : null} />,
+  "mn-pick": () => <MnScene base="Ping " typed="@" />,
+  "mn-hover": () => <MnScene base="Ping " typed="@" />,
   "si-drag": () => <SiScene />,
   "si-strain": () => <SiScene defaultValue={90} />,
   "si-change": ({ changed }) => <SiScene value={changed ? 80 : 20} />,

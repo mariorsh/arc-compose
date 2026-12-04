@@ -27,6 +27,12 @@ import arc.compose.components.ArcTab
 import arc.compose.components.ArcMultiSelect
 import arc.compose.components.ArcPhoneInput
 import arc.compose.components.ArcScrubInput
+import arc.compose.components.ArcMentionInput
+import arc.compose.components.ArcMentionPerson
+import arc.compose.components.ArcMentionChannel
+import arc.compose.components.ArcMentionValue
+import arc.compose.components.ArcMention
+import arc.compose.components.ArcMentionKind
 import arc.compose.components.ArcScrubInputSize
 import arc.compose.components.ArcMoneyInput
 import arc.compose.components.ArcCombobox
@@ -644,6 +650,48 @@ fun PhoneInputPage() {
     }
 }
 
+private val MnPeople = listOf(
+    ArcMentionPerson("ada", "Ada Lovelace", "Engineering lead"),
+    ArcMentionPerson("grace", "Grace Hopper", "Compiler team"),
+    ArcMentionPerson("alan", "Alan Turing", "Research"),
+    ArcMentionPerson("katherine", "Katherine Johnson", "Flight analysis"),
+    ArcMentionPerson("margaret", "Margaret Hamilton", "Apollo software"),
+    ArcMentionPerson("linus", "Linus Torvalds", "Kernel"),
+)
+private val MnChannels = listOf(
+    ArcMentionChannel("design", "design", "Critiques and reviews", 24),
+    ArcMentionChannel("engineering", "engineering", "Builds, releases, incidents", 112),
+    ArcMentionChannel("launch", "launch", "Launch week planning", 18),
+    ArcMentionChannel("random", "random", members = 230),
+)
+private val MnValue = ArcMentionValue("Thanks @Ada Lovelace, can you post in #design?", listOf(
+    ArcMention(ArcMentionKind.Person, "ada", "Ada Lovelace", 7, 20),
+    ArcMention(ArcMentionKind.Channel, "design", "design", 38, 45),
+))
+
+@Composable
+fun MentionInputPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(360.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ArcMentionInput(people = MnPeople, channels = MnChannels, defaultValue = MnValue, label = "Comment")
+            ArcMentionInput(people = MnPeople, channels = MnChannels, placeholder = "Write a reply, @ to mention", label = "Reply")
+            ArcMentionInput(people = MnPeople, channels = MnChannels, placeholder = "Add a note", minRows = 3, label = "Note")
+            ArcMentionInput(people = MnPeople, defaultValue = ArcMentionValue("Read only"), disabled = true, label = "Locked")
+        }
+    }
+}
+
+@Composable
+private fun MnScene(value: String? = null, defaultValue: String = "") {
+    val focus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { focus.requestFocus() }
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) {
+        val m = Modifier.width(360.dp)
+        if (value != null) ArcMentionInput(m, value = ArcMentionValue(value), people = MnPeople, channels = MnChannels, label = "Comment", focusRequester = focus)
+        else ArcMentionInput(m, defaultValue = ArcMentionValue(defaultValue), people = MnPeople, channels = MnChannels, label = "Comment", focusRequester = focus)
+    }
+}
+
 @Composable
 fun ScrubInputPage() {
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
@@ -678,6 +726,11 @@ private fun PiScene(open: Boolean = false, value: String? = null) {
 }
 
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "mn-open" to ReferenceScenes.Scene(alignTop = true) { changed -> MnScene(value = if (changed) "Ping @" else "Ping ") },
+    "mn-filter" to ReferenceScenes.Scene(alignTop = true) { changed -> MnScene(value = if (changed) "Ping @gr" else "Ping @") },
+    "mn-channel" to ReferenceScenes.Scene(alignTop = true) { changed -> MnScene(value = if (changed) "Shipping to #" else "Shipping to ") },
+    "mn-pick" to ReferenceScenes.Scene(alignTop = true) { MnScene(defaultValue = "Ping @") },
+    "mn-hover" to ReferenceScenes.Scene(alignTop = true) { MnScene(defaultValue = "Ping @") },
     "si-drag" to ReferenceScenes.Scene(alignTop = true) { SiScene() },
     "si-strain" to ReferenceScenes.Scene(alignTop = true) { SiScene(defaultValue = 90.0) },
     "si-change" to ReferenceScenes.Scene(alignTop = true) { changed -> SiScene(value = if (changed) 80.0 else 20.0) },

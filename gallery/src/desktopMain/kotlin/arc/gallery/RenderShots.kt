@@ -68,7 +68,8 @@ private fun filmstrip(file: File, spec: SceneSpec, dark: Boolean, s: ReferenceSc
     val approach = base - 300_000_000L
     while (t <= base) {
         if (px != null && t >= approach && t - 16_000_000 < approach) {
-            scene.sendPointerEvent(PointerEventType.Enter, px, timeMillis = t / 1_000_000)
+            // The pointer arrives with a real movement, as Playwright's mouse.move does, so move handlers see it.
+            scene.sendPointerEvent(PointerEventType.Enter, px - Offset(SCALE, 0f), timeMillis = t / 1_000_000)
             scene.sendPointerEvent(PointerEventType.Move, px, timeMillis = t / 1_000_000)
         }
         scene.render(t); t += 16_000_000
@@ -83,7 +84,7 @@ private fun filmstrip(file: File, spec: SceneSpec, dark: Boolean, s: ReferenceSc
         scene.sendPointerEvent(PointerEventType.Release, h, timeMillis = t0, button = androidx.compose.ui.input.pointer.PointerButton.Secondary)
     } else if (spec.hover != null) {
         val h = Offset(spec.hover.x * SCALE, spec.hover.y * SCALE)
-        scene.sendPointerEvent(PointerEventType.Enter, h, timeMillis = base / 1_000_000)
+        scene.sendPointerEvent(PointerEventType.Enter, h - Offset(SCALE, 0f), timeMillis = base / 1_000_000)
         scene.sendPointerEvent(PointerEventType.Move, h, timeMillis = base / 1_000_000)
     } else changed.value = true
     var released = false
