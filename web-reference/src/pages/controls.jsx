@@ -34,6 +34,7 @@ import { DatePicker } from "@/registry/components/date-picker/date-picker";
 import { DateRangePicker, defaultDateRangePresets } from "@/registry/components/date-range-picker/date-range-picker";
 import { TimePicker } from "@/registry/components/time-picker/time-picker";
 import { TagInput } from "@/registry/components/tag-input/tag-input";
+import { MultiSelect } from "@/registry/components/multi-select/multi-select";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -395,8 +396,26 @@ function TagInputs() {
 const tagBase = ["Design", "Motion", "Research"];
 const TagScene = ({ value }) => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}><TagInput label="Topics" value={value} /></div></div>;
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs };
+const msOptions = [{ value: "design", label: "Design" }, { value: "engineering", label: "Engineering" }, { value: "marketing", label: "Marketing" }, { value: "sales", label: "Sales" }, { value: "legal", label: "Legal", disabled: true }];
+function MultiSelects() {
+  return <div className="page" style={{ gap: 24, width: 368 }}>
+    <MultiSelect label="Teams" options={msOptions} defaultValue={["design", "engineering", "sales"]} description="Pick every team that should see this." />
+    <MultiSelect label="Reviewers" options={msOptions} />
+    <MultiSelect label="Locked" options={msOptions} defaultValue={["marketing"]} disabled />
+  </div>;
+}
+function MsScene({ open, value }) {
+  const ref = useRefMs(null);
+  useEffectMs(() => { if (open) ref.current?.querySelector("button[aria-haspopup]")?.click(); }, []);
+  return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}>{value ? <MultiSelect label="Teams" options={msOptions} value={value} /> : <MultiSelect label="Teams" options={msOptions} defaultValue={["design"]} />}</div></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects };
 export const scenes = {
+  "mss-open": () => <MsScene />,
+  "mss-toggle": () => <MsScene open />,
+  "mss-more": ({ changed }) => <MsScene value={changed ? ["design", "engineering", "sales"] : ["design", "engineering"]} />,
+  "mss-clear": ({ changed }) => <MsScene value={changed ? [] : ["design", "engineering"]} />,
   "tag-add": ({ changed }) => <TagScene value={changed ? [...tagBase, "Prototype"] : tagBase} />,
   "tag-remove": ({ changed }) => <TagScene value={changed ? ["Design", "Research"] : tagBase} />,
   "tag-pick": () => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}><TagInput label="Topics" defaultValue={tagBase} /></div></div>,

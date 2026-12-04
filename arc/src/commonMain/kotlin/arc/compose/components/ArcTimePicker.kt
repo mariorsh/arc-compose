@@ -161,9 +161,11 @@ fun ArcTimePicker(
     }
 }
 
+/** A list menu under a field trigger, as wide as it: fades in, drops 6dp and grows from .97 on the snappy spring; leaves in 120ms. */
 @Composable
-private fun TimeMenu(
+internal fun TimeMenu(
     open: Boolean, initialScroll: Int, anchor: () -> LayoutCoordinates?, onPanel: (LayoutCoordinates) -> Unit,
+    gap: androidx.compose.ui.unit.Dp = 6.dp, maxHeight: androidx.compose.ui.unit.Dp = 248.dp,
     content: @Composable (androidx.compose.foundation.ScrollState, Float) -> Unit,
 ) {
     val c = ArcTheme.colors
@@ -200,7 +202,7 @@ private fun TimeMenu(
         Box(Modifier.layout { m, cs ->
             val a = host?.boundsOf(anchor()) ?: Rect.Zero
             val p = m.measure(Constraints.fixedWidth(a.width.roundToInt().coerceAtLeast(0)))
-            layout(cs.maxWidth, cs.maxHeight) { p.place(IntOffset(a.left.roundToInt(), (a.bottom + 6.dp.toPx()).roundToInt())) }
+            layout(cs.maxWidth, cs.maxHeight) { p.place(IntOffset(a.left.roundToInt(), (a.bottom + gap.toPx()).roundToInt())) }
         }) {
             Column(
                 Modifier
@@ -213,7 +215,7 @@ private fun TimeMenu(
                     .background(c.surfaceRaised, shape)
                     .border(1.dp, c.border, shape)
                     .padding(1.dp)
-                    .heightIn(max = 248.dp)
+                    .heightIn(max = maxHeight)
                     .verticalScroll(scroll)
                     .padding(5.dp),
             ) { content(scroll, with(density) { 36.dp.toPx() }) }

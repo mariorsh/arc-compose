@@ -162,3 +162,8 @@ page taginput 520 360
 scene tag-add 400 200
 scene tag-remove 400 200
 scene tag-pick 400 200 press 60 74
+page multiselect 520 400
+scene mss-open 400 360 press 100 74
+scene mss-toggle 400 360 press 160 205
+scene mss-more 400 120
+scene mss-clear 400 120

@@ -24,6 +24,8 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcMultiSelect
+import arc.compose.components.ArcMultiSelectOption
 import arc.compose.components.fields.ArcTagInput
 import arc.compose.components.ArcTimePicker
 import arc.compose.components.ArcDateRangePicker
@@ -564,7 +566,32 @@ private fun TagScene(value: List<String>?) {
     androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcTagInput("Topics", Modifier.width(320.dp), value = value, defaultValue = tagBase) }
 }
 
+private val msOptions = listOf(
+    ArcMultiSelectOption("design", "Design"), ArcMultiSelectOption("engineering", "Engineering"), ArcMultiSelectOption("marketing", "Marketing"),
+    ArcMultiSelectOption("sales", "Sales"), ArcMultiSelectOption("legal", "Legal", disabled = true),
+)
+
+@Composable
+fun MultiSelectPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            ArcMultiSelect("Teams", msOptions, defaultValue = listOf("design", "engineering", "sales"), description = "Pick every team that should see this.")
+            ArcMultiSelect("Reviewers", msOptions)
+            ArcMultiSelect("Locked", msOptions, defaultValue = listOf("marketing"), disabled = true)
+        }
+    }
+}
+
+@Composable
+private fun MsScene(open: Boolean = false, value: List<String>? = null) {
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcMultiSelect("Teams", msOptions, Modifier.width(320.dp), value = value, defaultValue = listOf("design"), defaultOpen = open) }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "mss-open" to ReferenceScenes.Scene(alignTop = true) { MsScene() },
+    "mss-toggle" to ReferenceScenes.Scene(alignTop = true) { MsScene(open = true) },
+    "mss-more" to ReferenceScenes.Scene(alignTop = true) { changed -> MsScene(value = if (changed) listOf("design", "engineering", "sales") else listOf("design", "engineering")) },
+    "mss-clear" to ReferenceScenes.Scene(alignTop = true) { changed -> MsScene(value = if (changed) emptyList() else listOf("design", "engineering")) },
     "tag-add" to ReferenceScenes.Scene(alignTop = true) { changed -> TagScene(if (changed) tagBase + "Prototype" else tagBase) },
     "tag-remove" to ReferenceScenes.Scene(alignTop = true) { changed -> TagScene(if (changed) listOf("Design", "Research") else tagBase) },
     "tag-pick" to ReferenceScenes.Scene(alignTop = true) { TagScene(null) },
