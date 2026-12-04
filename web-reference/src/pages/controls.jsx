@@ -36,6 +36,7 @@ import { TimePicker } from "@/registry/components/time-picker/time-picker";
 import { TagInput } from "@/registry/components/tag-input/tag-input";
 import { Combobox } from "@/registry/components/combobox/combobox";
 import { MoneyInput } from "@/registry/components/money-input/money-input";
+import { PhoneInput } from "@/registry/components/phone-input/phone-input";
 import { MultiSelect } from "@/registry/components/multi-select/multi-select";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
@@ -439,8 +440,26 @@ function MiScene({ open, value, max }) {
   return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 360 }}>{value !== undefined ? <MoneyInput label="Amount" value={value} max={max} /> : <MoneyInput label="Amount" defaultValue={12000} max={max} />}</div></div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs };
+function PhoneInputs() {
+  return <div className="page" style={{ gap: 24, width: 368 }}>
+    <PhoneInput label="Phone" defaultValue="+14155550132" description="We text a code to this number." />
+    <PhoneInput label="Mobile" defaultCountry="GB" />
+    <PhoneInput label="Locked" defaultValue="+33612345678" disabled />
+  </div>;
+}
+function PiScene({ open, value }) {
+  const ref = useRefMs(null);
+  useEffectMs(() => { if (open) ref.current?.querySelector("button[aria-haspopup]")?.click(); }, []);
+  return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 360 }}>{value !== undefined ? <PhoneInput label="Phone" value={value} /> : <PhoneInput label="Phone" defaultValue="+14155550132" />}</div></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs };
 export const scenes = {
+  "pi-open": () => <PiScene />,
+  "pi-pick": () => <PiScene open />,
+  "pi-type": ({ changed }) => <PiScene value={changed ? "+1415555" : "+1415"} />,
+  "pi-valid": ({ changed }) => <PiScene value={changed ? "+14155550132" : "+1415555013"} />,
+  "pi-country": ({ changed }) => <PiScene value={changed ? "+447400123456" : "+14155550132"} />,
   "mi-chip": () => <MiScene />,
   "mi-menu": () => <MiScene />,
   "mi-pick": () => <MiScene open />,

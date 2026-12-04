@@ -25,6 +25,7 @@ import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
 import arc.compose.components.ArcMultiSelect
+import arc.compose.components.ArcPhoneInput
 import arc.compose.components.ArcMoneyInput
 import arc.compose.components.ArcCombobox
 import arc.compose.components.ArcComboboxOption
@@ -630,7 +631,31 @@ private fun MiScene(open: Boolean = false, value: Long? = null, max: Long? = nul
     }
 }
 
+@Composable
+fun PhoneInputPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            ArcPhoneInput("Phone", defaultValue = "+14155550132", description = "We text a code to this number.")
+            ArcPhoneInput("Mobile", defaultCountry = "GB")
+            ArcPhoneInput("Locked", defaultValue = "+33612345678", disabled = true)
+        }
+    }
+}
+
+@Composable
+private fun PiScene(open: Boolean = false, value: String? = null) {
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) {
+        if (value != null) ArcPhoneInput("Phone", Modifier.width(360.dp), value = value)
+        else ArcPhoneInput("Phone", Modifier.width(360.dp), defaultValue = "+14155550132", defaultOpen = open)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "pi-open" to ReferenceScenes.Scene(alignTop = true) { PiScene() },
+    "pi-pick" to ReferenceScenes.Scene(alignTop = true) { PiScene(open = true) },
+    "pi-type" to ReferenceScenes.Scene(alignTop = true) { changed -> PiScene(value = if (changed) "+1415555" else "+1415") },
+    "pi-valid" to ReferenceScenes.Scene(alignTop = true) { changed -> PiScene(value = if (changed) "+14155550132" else "+1415555013") },
+    "pi-country" to ReferenceScenes.Scene(alignTop = true) { changed -> PiScene(value = if (changed) "+447400123456" else "+14155550132") },
     "mi-chip" to ReferenceScenes.Scene(alignTop = true) { MiScene() },
     "mi-menu" to ReferenceScenes.Scene(alignTop = true) { MiScene() },
     "mi-pick" to ReferenceScenes.Scene(alignTop = true) { MiScene(open = true) },

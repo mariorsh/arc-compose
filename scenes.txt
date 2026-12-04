@@ -178,3 +178,9 @@ scene mi-menu 520 480 press 340 90
 scene mi-pick 520 480 press 300 198
 scene mi-change 520 260
 scene mi-limit 520 260 press 105 155
+page phoneinput 520 560
+scene pi-open 520 480 press 60 75
+scene pi-pick 520 480 press 150 170
+scene pi-type 520 160
+scene pi-valid 520 160
+scene pi-country 520 160
