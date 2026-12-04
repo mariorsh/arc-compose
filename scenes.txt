@@ -122,3 +122,8 @@ page expandingbuttongroup 520 320
 scene ebg-hover 420 120 hover 160 46
 scene ebg-done 420 120 press 122 46
 scene ebg-danger 420 120 hover 198 46
+page floatingbuttongroup 520 440
+scene fbg-hover 420 120 hover 150 47
+scene fbg-press 420 120 press 150 47
+scene fbg-format 420 120 hover 87 47
+scene fbg-vertical 300 200 hover 60 72

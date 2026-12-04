@@ -24,6 +24,12 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcFloatingButtonGroup
+import arc.compose.components.ArcFloatingButtonGroupAction as FbgA
+import arc.compose.components.ArcFloatingButtonGroupSeparator
+import arc.compose.components.ArcFloatingButtonGroupSize
+import arc.compose.components.ArcFloatingButtonGroupVariant
+import arc.compose.components.ArcFloatingButtonGroupOrientation
 import arc.compose.components.ArcExpandingButtonGroup
 import arc.compose.components.ArcExpandingButtonGroupItem
 import arc.compose.components.ArcExpandingButtonGroupSize
@@ -385,7 +391,29 @@ fun ExpandingButtonGroupPage() {
     }
 }
 
+private val fbgDoc = listOf(FbgA("edit", "Edit", ArcIcon.Pencil), FbgA("link", "Copy link", ArcIcon.Link), FbgA("export", "Export", ArcIcon.Download))
+private val fbgFormat = listOf(FbgA("bold", "Bold", ArcIcon.Bold, pressed = true, shortcut = "⌘B"), FbgA("italic", "Italic", ArcIcon.Italic), FbgA("underline", "Underline", ArcIcon.Underline), ArcFloatingButtonGroupSeparator(), FbgA("undo", "Undo", ArcIcon.Undo2), FbgA("redo", "Redo", ArcIcon.Redo2, disabled = true))
+private val fbgSm = listOf(FbgA("edit", "Edit", ArcIcon.Pencil), FbgA("archive", "Archive", ArcIcon.Archive, disabled = true), FbgA("delete", "Delete", ArcIcon.Trash2))
+private val fbgVert = listOf(FbgA("edit", "Edit", ArcIcon.Pencil), FbgA("dup", "Duplicate", ArcIcon.Copy), ArcFloatingButtonGroupSeparator(), FbgA("del", "Delete", ArcIcon.Trash2))
+
+@Composable
+private fun FbgTop(content: @Composable () -> Unit) = androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { content() }
+
+@Composable
+fun FloatingButtonGroupPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        ArcFloatingButtonGroup(fbgDoc, "Document")
+        ArcFloatingButtonGroup(fbgFormat, "Format", iconOnly = true, variant = ArcFloatingButtonGroupVariant.Floating)
+        ArcFloatingButtonGroup(fbgSm, "Item", size = ArcFloatingButtonGroupSize.Sm)
+        ArcFloatingButtonGroup(fbgVert, "Item", orientation = ArcFloatingButtonGroupOrientation.Vertical)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "fbg-hover" to ReferenceScenes.Scene(alignTop = true) { FbgTop { ArcFloatingButtonGroup(fbgDoc, "Document") } },
+    "fbg-press" to ReferenceScenes.Scene(alignTop = true) { FbgTop { ArcFloatingButtonGroup(fbgDoc, "Document") } },
+    "fbg-format" to ReferenceScenes.Scene(alignTop = true) { FbgTop { ArcFloatingButtonGroup(fbgFormat, "Format", iconOnly = true, variant = ArcFloatingButtonGroupVariant.Floating) } },
+    "fbg-vertical" to ReferenceScenes.Scene(alignTop = true) { FbgTop { ArcFloatingButtonGroup(fbgVert, "Item", orientation = ArcFloatingButtonGroupOrientation.Vertical) } },
     "ebg-hover" to ReferenceScenes.Scene(alignTop = true) { EbgTop { ArcExpandingButtonGroup(ebgItems(), "Message actions") } },
     "ebg-done" to ReferenceScenes.Scene(alignTop = true) { EbgTop { ArcExpandingButtonGroup(ebgItems(), "Message actions") } },
     "ebg-danger" to ReferenceScenes.Scene(alignTop = true) { EbgTop { ArcExpandingButtonGroup(ebgItems(), "Message actions") } },

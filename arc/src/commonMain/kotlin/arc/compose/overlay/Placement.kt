@@ -23,7 +23,20 @@ fun place(anchor: Rect, panel: IntSize, viewport: IntSize, side: ArcSide, align:
         ArcSide.Left -> anchor.left - sideOffset - panel.width >= collisionPadding
     }
     val opposite = mapOf(ArcSide.Top to ArcSide.Bottom, ArcSide.Bottom to ArcSide.Top, ArcSide.Left to ArcSide.Right, ArcSide.Right to ArcSide.Left)
-    val s = if (fits(side) || !fits(opposite.getValue(side))) side else opposite.getValue(side)
+    // How far a side spills past the padded viewport; Floating UI's bestFit takes the smaller spill when neither side fits.
+    fun overflow(s: ArcSide) = when (s) {
+        ArcSide.Bottom -> anchor.bottom + sideOffset + panel.height - (viewport.height - collisionPadding)
+        ArcSide.Top -> collisionPadding - (anchor.top - sideOffset - panel.height)
+        ArcSide.Right -> anchor.right + sideOffset + panel.width - (viewport.width - collisionPadding)
+        ArcSide.Left -> collisionPadding - (anchor.left - sideOffset - panel.width)
+    }.coerceAtLeast(0f)
+    val other = opposite.getValue(side)
+    val s = when {
+        fits(side) -> side
+        fits(other) -> other
+        overflow(other) < overflow(side) -> other
+        else -> side
+    }
     val vertical = s == ArcSide.Top || s == ArcSide.Bottom
     var x: Float; var y: Float
     if (vertical) {

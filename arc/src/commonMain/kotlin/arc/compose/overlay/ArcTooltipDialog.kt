@@ -79,7 +79,7 @@ private object TooltipWarmth {
  * the next one only fades. Hover and focus open it on desktop; on touch a long press does, as Android tooltips do.
  */
 @Composable
-fun ArcTooltip(text: String, modifier: Modifier = Modifier, side: ArcSide = ArcSide.Top, trigger: @Composable (Modifier) -> Unit) {
+fun ArcTooltip(text: String, modifier: Modifier = Modifier, side: ArcSide = ArcSide.Top, shortcut: String? = null, trigger: @Composable (Modifier) -> Unit) {
     val anchor = rememberAnchor()
     val source = remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
@@ -99,11 +99,11 @@ fun ArcTooltip(text: String, modifier: Modifier = Modifier, side: ArcSide = ArcS
         else if (TooltipWarmth.open > 0) { TooltipWarmth.open--; TooltipWarmth.coolUntil = TimeSource.Monotonic.markNow() + kotlin.time.Duration.parse("300ms") }
     }
     trigger(anchor.modifier.hoverable(source).pointerInput(Unit) { detectTapGestures(onLongPress = { pressed = true }, onPress = { tryAwaitRelease(); pressed = false }) })
-    TooltipBubble(text, open, instant, anchor, side, modifier)
+    TooltipBubble(text, open, instant, anchor, side, modifier, shortcut)
 }
 
 @Composable
-private fun TooltipBubble(text: String, open: Boolean, instant: Boolean, anchor: AnchorState, side: ArcSide, modifier: Modifier) {
+private fun TooltipBubble(text: String, open: Boolean, instant: Boolean, anchor: AnchorState, side: ArcSide, modifier: Modifier, shortcut: String? = null) {
     val c = ArcTheme.colors
     val reduced = ArcTheme.reducedMotion
     val density = LocalDensity.current
@@ -129,7 +129,13 @@ private fun TooltipBubble(text: String, open: Boolean, instant: Boolean, anchor:
         ) {
             // String content crossfades when it changes while open, and the bubble springs to the new size.
             Box(Modifier.springWidth(ArcMotion.Spring.morph.spec(), !reduced)) {
-                PopSwap(text) { t -> ArcText(t, textSwap(em, reduced), style = style, color = c.background) }
+                PopSwap(text to shortcut) { (t, k) ->
+                    // A shortcut hint sits after the label in a quieter ink, with tabular numerals.
+                    androidx.compose.foundation.layout.Row(textSwap(em, reduced), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(ArcSpace.s3)) {
+                        ArcText(t, style = style, color = c.background)
+                        if (k != null) ArcText(k, style = style.copy(fontFeatureSettings = "tnum"), color = mixOklab(c.background, c.foreground, .58f))
+                    }
+                }
             }
         }
     }

@@ -24,6 +24,7 @@ import { useEffect as useEffectMs, useRef as useRefMs } from "react";
 import { ExpandingSearch } from "@/registry/components/expanding-search/expanding-search";
 import { FileText as FileTextIcon, Folder as FolderIcon, Users as UsersIcon } from "lucide-react";
 import { ExpandingButtonGroup } from "@/registry/components/expanding-button-group/expanding-button-group";
+import { FloatingButtonGroup } from "@/registry/components/floating-button-group/floating-button-group";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -273,8 +274,27 @@ function ExpandingButtonGroups() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups };
+const fbgIcon = C => <C size={16} strokeWidth={1.75} />;
+const fbgDoc = [{ id: "edit", label: "Edit", icon: fbgIcon(PencilIcon) }, { id: "link", label: "Copy link", icon: fbgIcon(LinkIcon) }, { id: "export", label: "Export", icon: fbgIcon(DownloadIcon) }];
+const fbgFormat = [{ id: "bold", label: "Bold", icon: fbgIcon(Bold), pressed: true, shortcut: "⌘B" }, { id: "italic", label: "Italic", icon: fbgIcon(Italic) }, { id: "underline", label: "Underline", icon: fbgIcon(Underline) }, { type: "separator" }, { id: "undo", label: "Undo", icon: fbgIcon(UndoIcon) }, { id: "redo", label: "Redo", icon: fbgIcon(RedoIcon), disabled: true }];
+const fbgSm = [{ id: "edit", label: "Edit", icon: fbgIcon(PencilIcon) }, { id: "archive", label: "Archive", icon: fbgIcon(ArchiveIcon), disabled: true }, { id: "delete", label: "Delete", icon: fbgIcon(TrashIcon) }];
+const fbgVert = [{ id: "edit", label: "Edit", icon: fbgIcon(PencilIcon) }, { id: "dup", label: "Duplicate", icon: fbgIcon(CopyIcon) }, { type: "separator" }, { id: "del", label: "Delete", icon: fbgIcon(TrashIcon) }];
+const fbgTop = { alignSelf: "start", justifySelf: "start", padding: 24, display: "flex" };
+function FloatingButtonGroups() {
+  return <div className="page" style={{ gap: 24, alignItems: "flex-start" }}>
+    <FloatingButtonGroup label="Document" items={fbgDoc} />
+    <FloatingButtonGroup label="Format" items={fbgFormat} iconOnly variant="floating" />
+    <FloatingButtonGroup label="Item" items={fbgSm} size="sm" />
+    <FloatingButtonGroup label="Item" items={fbgVert} orientation="vertical" />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups };
 export const scenes = {
+  "fbg-hover": () => <div style={fbgTop}><FloatingButtonGroup label="Document" items={fbgDoc} /></div>,
+  "fbg-press": () => <div style={fbgTop}><FloatingButtonGroup label="Document" items={fbgDoc} /></div>,
+  "fbg-format": () => <div style={fbgTop}><FloatingButtonGroup label="Format" items={fbgFormat} iconOnly variant="floating" /></div>,
+  "fbg-vertical": () => <div style={fbgTop}><FloatingButtonGroup label="Item" items={fbgVert} orientation="vertical" /></div>,
   "ebg-hover": () => <div style={ebgTop}><ExpandingButtonGroup label="Message actions" items={ebgItems()} /></div>,
   "ebg-done": () => <div style={ebgTop}><ExpandingButtonGroup label="Message actions" items={ebgItems()} /></div>,
   "ebg-danger": () => <div style={ebgTop}><ExpandingButtonGroup label="Message actions" items={ebgItems()} /></div>,
