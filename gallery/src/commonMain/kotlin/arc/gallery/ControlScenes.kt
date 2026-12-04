@@ -24,6 +24,7 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcRulerSlider
 import arc.compose.components.ArcElasticSlider
 import arc.compose.components.ArcElasticSliderMark
 import arc.compose.components.ArcFloatingButtonGroup
@@ -428,7 +429,23 @@ fun ElasticSliderPage() {
     }
 }
 
+@Composable
+fun RulerSliderPage() {
+    var a by remember { mutableStateOf(170f) }
+    var b by remember { mutableStateOf(72.5f) }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(372.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
+            ArcRulerSlider("Height", value = a, onValueChange = { a = it }, min = 100f, max = 220f, unit = "cm")
+            ArcRulerSlider("Weight", value = b, onValueChange = { b = it }, min = 30f, max = 150f, step = .5f, unit = "kg")
+            ArcRulerSlider("Disabled", defaultValue = 40f, disabled = true)
+        }
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "rs-set" to ReferenceScenes.Scene { changed -> ArcRulerSlider("Height", Modifier.width(320.dp), value = if (changed) 182f else 170f, onValueChange = {}, min = 100f, max = 220f, unit = "cm") },
+    "rs-grow" to ReferenceScenes.Scene { changed -> ArcRulerSlider("Weight", Modifier.width(320.dp), value = if (changed) 100.5f else 99.5f, onValueChange = {}, min = 0f, max = 200f, step = .5f, unit = "kg") },
+    "rs-tap" to ReferenceScenes.Scene { ArcRulerSlider("Height", Modifier.width(320.dp), defaultValue = 170f, min = 100f, max = 220f, unit = "cm") },
     "el-set" to ReferenceScenes.Scene { changed -> ArcElasticSlider("Volume", Modifier.width(320.dp), value = if (changed) 80f else 20f, onValueChange = {}) },
     "el-press" to ReferenceScenes.Scene { ArcElasticSlider("Volume", Modifier.width(320.dp), defaultValue = 20f) },
     "el-detent" to ReferenceScenes.Scene { ArcElasticSlider("Volume", Modifier.width(320.dp), defaultValue = 20f, marks = listOf(ArcElasticSliderMark(25f), ArcElasticSliderMark(50f), ArcElasticSliderMark(75f))) },

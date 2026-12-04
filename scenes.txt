@@ -131,3 +131,7 @@ page elasticslider 520 480
 scene el-set 400 140
 scene el-press 400 140 press 275 84
 scene el-detent 400 140 press 200 84
+page rulerslider 520 520
+scene rs-set 400 200
+scene rs-grow 400 200
+scene rs-tap 400 200 press 240 136

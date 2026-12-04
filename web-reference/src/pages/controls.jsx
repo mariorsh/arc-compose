@@ -27,6 +27,7 @@ import { ExpandingButtonGroup } from "@/registry/components/expanding-button-gro
 import { FloatingButtonGroup } from "@/registry/components/floating-button-group/floating-button-group";
 import { ElasticSlider } from "@/registry/components/elastic-slider/elastic-slider";
 import { Minus as MinusIcon, Plus as PlusIcon2 } from "lucide-react";
+import { RulerSlider } from "@/registry/components/ruler-slider/ruler-slider";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -302,8 +303,20 @@ function ElasticSliders() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders };
+function RulerSliders() {
+  const [a, setA] = useState(170), [b, setB] = useState(72.5);
+  return <div className="page" style={{ gap: 32, width: 420 }}>
+    <RulerSlider label="Height" value={a} onValueChange={setA} min={100} max={220} unit="cm" />
+    <RulerSlider label="Weight" value={b} onValueChange={setB} min={30} max={150} step={0.5} unit="kg" />
+    <RulerSlider label="Disabled" defaultValue={40} disabled />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders };
 export const scenes = {
+  "rs-set": ({ changed }) => <div style={{ width: 320 }}><RulerSlider label="Height" value={changed ? 182 : 170} onValueChange={() => {}} min={100} max={220} unit="cm" /></div>,
+  "rs-grow": ({ changed }) => <div style={{ width: 320 }}><RulerSlider label="Weight" value={changed ? 100.5 : 99.5} onValueChange={() => {}} min={0} max={200} step={0.5} unit="kg" /></div>,
+  "rs-tap": () => <div style={{ width: 320, "--focus-outline": "transparent" }}><RulerSlider label="Height" defaultValue={170} min={100} max={220} unit="cm" /></div>,
   "el-set": ({ changed }) => <div style={{ width: 320 }}><ElasticSlider label="Volume" value={changed ? 80 : 20} onValueChange={() => {}} /></div>,
   "el-press": () => <div style={{ width: 320, "--focus-outline": "transparent" }}><ElasticSlider label="Volume" defaultValue={20} /></div>,
   "el-detent": () => <div style={{ width: 320, "--focus-outline": "transparent" }}><ElasticSlider label="Volume" defaultValue={20} marks={[25, 50, 75]} /></div>,
