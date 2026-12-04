@@ -49,15 +49,28 @@ for (const theme of ["light", "dark"]) {
     else if (e.hover) { await p.mouse.move(e.hover[0], e.hover[1], { steps: 2 }); }
     else if (e.context) { await p.mouse.move(...e.context); await p.mouse.down({ button: "right" }); await p.mouse.up({ button: "right" }); }
     else await p.evaluate(() => window.__change());
-    let t = 0, released = false, prevF = 0;
+    let t = 0, released = false, prevF = 0, cdpOnly = false;
     for (const f of FRAMES) {
       if (e.press && !released && f >= 160) { await advance(160 - t); t = 160; await p.mouse.up(); released = true; }
       while (events.length && events[0][0] <= f) { const [at, run] = events.shift(); if (at > t) { await advance(at - t); t = at; } await run(); }
       if (f > t) { await advance(f - t); t = f; }
-      // A paused virtual clock can leave a screenshot waiting for a frame; nudging it by 1ms lets the frame through.
+      // A paused virtual clock can leave a screenshot waiting for a frame. At 2x, a page with large filtered layers can stop
+      // answering Playwright's frame wait altogether; CDP's own capture renders the same pixels without advancing time, so
+      // the frame keeps its exact moment. Only if that fails too is the clock nudged by 1ms to let a frame through.
+      const path = `${out}/${e.name}-${theme}-${String(f).padStart(3, "0")}.png`;
       for (let attempt = 0; ; attempt++) {
-        try { await p.screenshot({ path: `${out}/${e.name}-${theme}-${String(f).padStart(3, "0")}.png`, caret: "hide", animations: "allow", timeout: 4000 }); break; }
-        catch (error) { if (attempt >= 12) { console.warn(`${e.name}-${theme} frame ${f}: no frame came, kept the previous one`); const fs = await import("node:fs"); fs.copyFileSync(`${out}/${e.name}-${theme}-${String(prevF).padStart(3, "0")}.png`, `${out}/${e.name}-${theme}-${String(f).padStart(3, "0")}.png`); break; } const n = attempt < 6 ? 1 : 8; await advance(n); t += n; }
+        try {
+          if (cdpOnly) throw new Error("Playwright already stalled in this scene");
+          await p.screenshot({ path, caret: "hide", animations: "allow", timeout: 4000 }); break;
+        } catch (error) {
+          if (attempt === 0) {
+            cdpOnly = true;
+            const shot = await Promise.race([cdp.send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: e.w, height: e.h, scale: 2 } }).then(r => r.data), new Promise(r => setTimeout(() => r(null), 4000))]);
+            if (shot) { (await import("node:fs")).writeFileSync(path, Buffer.from(shot, "base64")); break; }
+          }
+          if (attempt >= 12) { console.warn(`${e.name}-${theme} frame ${f}: no frame came, kept the previous one`); const fs = await import("node:fs"); fs.copyFileSync(`${out}/${e.name}-${theme}-${String(prevF).padStart(3, "0")}.png`, path); break; }
+          const n = attempt < 6 ? 1 : 8; await advance(n); t += n;
+        }
       }
       prevF = f;
     }

@@ -195,3 +195,10 @@ scene mn-filter 520 480
 scene mn-channel 520 480
 scene mn-pick 520 480 press 200 150
 scene mn-hover 520 480 hover 200 200
+page colorpicker 360 240
+scene cp-open 400 500 press 80 46
+scene cp-area 400 500 press 100 200
+scene cp-hue 400 500 press 100 261
+scene cp-format 400 500 press 67 332
+scene cp-swatch 400 500 press 53 424
+scene cp-grade 400 500

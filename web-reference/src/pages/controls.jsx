@@ -39,6 +39,7 @@ import { MoneyInput } from "@/registry/components/money-input/money-input";
 import { PhoneInput } from "@/registry/components/phone-input/phone-input";
 import { ScrubInput } from "@/registry/components/scrub-input/scrub-input";
 import { MentionInput } from "@/registry/components/mention-input/mention-input";
+import { ColorPicker } from "@/registry/components/color-picker/color-picker";
 import { MultiSelect } from "@/registry/components/multi-select/multi-select";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
@@ -509,8 +510,31 @@ function MnScene({ base, typed }) {
   </div></div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs, mentioninput: MentionInputs };
+const CP_SWATCHES = [{ id: "s1", color: "#E11D48" }, { id: "s2", color: "#F59E0B" }, { id: "s3", color: "#10B981" }, { id: "s4", color: "#2F6BFF" }];
+function ColorPickers() {
+  return <div className="page" style={{ gap: 16, alignItems: "flex-start" }}>
+    <ColorPicker label="Accent" defaultValue="#2F6BFF" />
+    <ColorPicker label="Overlay" defaultValue="#11182780" />
+    <ColorPicker label="Brand" defaultValue="#E11D48" />
+  </div>;
+}
+function CpScene({ open, value, swatches }) {
+  const ref = useRefMs(null);
+  useEffectMs(() => { if (open) ref.current?.querySelector("button[aria-haspopup]")?.click(); }, []);
+  return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}>
+    {value !== undefined ? <ColorPicker label="Accent" value={value} defaultSwatches={swatches ? CP_SWATCHES : undefined} />
+      : <ColorPicker label="Accent" defaultValue="#2F6BFF" defaultSwatches={swatches ? CP_SWATCHES : undefined} />}
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs, mentioninput: MentionInputs, colorpicker: ColorPickers };
 export const scenes = {
+  "cp-open": () => <CpScene />,
+  "cp-area": () => <CpScene open swatches />,
+  "cp-hue": () => <CpScene open swatches />,
+  "cp-format": () => <CpScene open swatches />,
+  "cp-swatch": () => <CpScene open swatches />,
+  "cp-grade": ({ changed }) => <CpScene open swatches value={changed ? "#FDE68A" : "#2F6BFF"} />,
   "mn-open": ({ changed }) => <MnScene base="Ping " typed={changed ? "@" : null} />,
   "mn-filter": ({ changed }) => <MnScene base="Ping " typed={changed ? "gr" : "@"} />,
   "mn-channel": ({ changed }) => <MnScene base="Shipping to " typed={changed ? "#" : null} />,

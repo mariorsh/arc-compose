@@ -28,6 +28,8 @@ import arc.compose.components.ArcMultiSelect
 import arc.compose.components.ArcPhoneInput
 import arc.compose.components.ArcScrubInput
 import arc.compose.components.ArcMentionInput
+import arc.compose.components.ArcColorPicker
+import arc.compose.components.ArcColorSwatch
 import arc.compose.components.ArcMentionPerson
 import arc.compose.components.ArcMentionChannel
 import arc.compose.components.ArcMentionValue
@@ -650,6 +652,30 @@ fun PhoneInputPage() {
     }
 }
 
+private val CpSwatches = listOf(ArcColorSwatch("s1", "#E11D48"), ArcColorSwatch("s2", "#F59E0B"), ArcColorSwatch("s3", "#10B981"), ArcColorSwatch("s4", "#2F6BFF"))
+// Chromium has an eyedropper, so the web original shows the pipette; a no-op picker shows it here too.
+private val CpPick: suspend () -> String? = { null }
+
+@Composable
+fun ColorPickerPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ArcColorPicker(label = "Accent", defaultValue = "#2F6BFF", onPickFromScreen = CpPick)
+            ArcColorPicker(label = "Overlay", defaultValue = "#11182780", onPickFromScreen = CpPick)
+            ArcColorPicker(label = "Brand", defaultValue = "#E11D48", onPickFromScreen = CpPick)
+        }
+    }
+}
+
+@Composable
+private fun CpScene(open: Boolean = false, value: String? = null, swatches: Boolean = false) {
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) {
+        val sw = if (swatches) CpSwatches else emptyList()
+        if (value != null) ArcColorPicker(label = "Accent", value = value, defaultSwatches = sw, defaultOpen = open, onPickFromScreen = CpPick)
+        else ArcColorPicker(label = "Accent", defaultValue = "#2F6BFF", defaultSwatches = sw, defaultOpen = open, onPickFromScreen = CpPick)
+    }
+}
+
 private val MnPeople = listOf(
     ArcMentionPerson("ada", "Ada Lovelace", "Engineering lead"),
     ArcMentionPerson("grace", "Grace Hopper", "Compiler team"),
@@ -726,6 +752,12 @@ private fun PiScene(open: Boolean = false, value: String? = null) {
 }
 
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "cp-open" to ReferenceScenes.Scene(alignTop = true) { CpScene() },
+    "cp-area" to ReferenceScenes.Scene(alignTop = true) { CpScene(open = true, swatches = true) },
+    "cp-hue" to ReferenceScenes.Scene(alignTop = true) { CpScene(open = true, swatches = true) },
+    "cp-format" to ReferenceScenes.Scene(alignTop = true) { CpScene(open = true, swatches = true) },
+    "cp-swatch" to ReferenceScenes.Scene(alignTop = true) { CpScene(open = true, swatches = true) },
+    "cp-grade" to ReferenceScenes.Scene(alignTop = true) { changed -> CpScene(open = true, swatches = true, value = if (changed) "#FDE68A" else "#2F6BFF") },
     "mn-open" to ReferenceScenes.Scene(alignTop = true) { changed -> MnScene(value = if (changed) "Ping @" else "Ping ") },
     "mn-filter" to ReferenceScenes.Scene(alignTop = true) { changed -> MnScene(value = if (changed) "Ping @gr" else "Ping @") },
     "mn-channel" to ReferenceScenes.Scene(alignTop = true) { changed -> MnScene(value = if (changed) "Shipping to #" else "Shipping to ") },
