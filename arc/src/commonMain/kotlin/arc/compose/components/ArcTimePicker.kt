@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -165,7 +166,7 @@ fun ArcTimePicker(
 @Composable
 internal fun TimeMenu(
     open: Boolean, initialScroll: Int, anchor: () -> LayoutCoordinates?, onPanel: (LayoutCoordinates) -> Unit,
-    gap: androidx.compose.ui.unit.Dp = 6.dp, maxHeight: androidx.compose.ui.unit.Dp = 248.dp,
+    gap: androidx.compose.ui.unit.Dp = 6.dp, maxHeight: androidx.compose.ui.unit.Dp = 248.dp, springHeight: Boolean = false,
     content: @Composable (androidx.compose.foundation.ScrollState, Float) -> Unit,
 ) {
     val c = ArcTheme.colors
@@ -215,6 +216,7 @@ internal fun TimeMenu(
                     .background(c.surfaceRaised, shape)
                     .border(1.dp, c.border, shape)
                     .padding(1.dp)
+                    .then(if (springHeight) Modifier.springHeight() else Modifier)
                     .heightIn(max = maxHeight)
                     .verticalScroll(scroll)
                     .padding(5.dp),
@@ -242,4 +244,21 @@ private fun TimeOption(text: String, selected: Boolean, active: Boolean, onMove:
         ArcText(text, style = ArcTheme.fonts.body(ArcTextSize.sm).copy(letterSpacing = 0.em, fontFeatureSettings = "tnum"), color = c.foreground, maxLines = 1)
         if (selected) Box(Modifier.size(6.dp).background(c.foreground, CircleShape))
     }
+}
+
+/** Follows the content's height with the smooth spring, so filtering never snaps the menu. */
+@Composable
+private fun Modifier.springHeight(): Modifier {
+    val reduced = ArcTheme.reducedMotion
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val h = remember { arc.compose.motion.SpringValue(-1f) }
+    val last = remember { floatArrayOf(-1f) }
+    return this.layout { m, cs ->
+        val p = m.measure(cs.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+        val target = minOf(p.height, cs.maxHeight).toFloat()
+        if (h.value < 0f || reduced) { h.jump(target); last[0] = target }
+        else if (target != last[0]) { last[0] = target; h.animateTo(scope, target, ArcMotion.Spring.smooth.spec(.5f)) }
+        val hh = h.value.roundToInt()
+        layout(p.width, hh) { p.place(0, 0) }
+    }.clipToBounds()
 }

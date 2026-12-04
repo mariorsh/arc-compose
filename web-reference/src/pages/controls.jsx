@@ -34,6 +34,7 @@ import { DatePicker } from "@/registry/components/date-picker/date-picker";
 import { DateRangePicker, defaultDateRangePresets } from "@/registry/components/date-range-picker/date-range-picker";
 import { TimePicker } from "@/registry/components/time-picker/time-picker";
 import { TagInput } from "@/registry/components/tag-input/tag-input";
+import { Combobox } from "@/registry/components/combobox/combobox";
 import { MultiSelect } from "@/registry/components/multi-select/multi-select";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
@@ -410,8 +411,26 @@ function MsScene({ open, value }) {
   return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}>{value ? <MultiSelect label="Teams" options={msOptions} value={value} /> : <MultiSelect label="Teams" options={msOptions} defaultValue={["design"]} />}</div></div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects };
+const cbOptions = [{ value: "react", label: "React" }, { value: "vue", label: "Vue" }, { value: "svelte", label: "Svelte" }, { value: "solid", label: "Solid" }, { value: "angular", label: "Angular", disabled: true }, { value: "preact", label: "Preact" }];
+function Comboboxes() {
+  return <div className="page" style={{ gap: 24, width: 368 }}>
+    <Combobox label="Framework" options={cbOptions} defaultValue="react" description="Type to filter the list." />
+    <Combobox label="Fallback" options={cbOptions} />
+    <Combobox label="Locked" options={cbOptions} defaultValue="vue" disabled />
+  </div>;
+}
+function CbScene({ open, value }) {
+  const ref = useRefMs(null);
+  useEffectMs(() => { if (open) ref.current?.querySelector("input")?.focus(); }, []);
+  return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}>{value !== undefined ? <Combobox label="Framework" options={cbOptions} value={value} /> : <Combobox label="Framework" options={cbOptions} defaultValue="react" />}</div></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes };
 export const scenes = {
+  "cb-open": () => <CbScene />,
+  "cb-pick": () => <CbScene open />,
+  "cb-change": ({ changed }) => <CbScene value={changed ? "svelte" : "react"} />,
+  "cb-clear": ({ changed }) => <CbScene value={changed ? "" : "react"} />,
   "mss-open": () => <MsScene />,
   "mss-toggle": () => <MsScene open />,
   "mss-more": ({ changed }) => <MsScene value={changed ? ["design", "engineering", "sales"] : ["design", "engineering"]} />,

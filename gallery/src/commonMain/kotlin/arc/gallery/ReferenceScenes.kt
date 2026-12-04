@@ -73,6 +73,7 @@ object ReferenceScenes {
         "timepicker" to { TimePickerPage() },
         "taginput" to { TagInputPage() },
         "multiselect" to { MultiSelectPage() },
+        "combobox" to { ComboboxPage() },
     )
 
     /** `alignTop` scenes sit at the top of the frame and fill its width, like the web demos that wrap them in a full-width box. */

@@ -25,6 +25,8 @@ import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
 import arc.compose.components.ArcMultiSelect
+import arc.compose.components.ArcCombobox
+import arc.compose.components.ArcComboboxOption
 import arc.compose.components.ArcMultiSelectOption
 import arc.compose.components.fields.ArcTagInput
 import arc.compose.components.ArcTimePicker
@@ -587,7 +589,32 @@ private fun MsScene(open: Boolean = false, value: List<String>? = null) {
     androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcMultiSelect("Teams", msOptions, Modifier.width(320.dp), value = value, defaultValue = listOf("design"), defaultOpen = open) }
 }
 
+private val cbOptions = listOf(
+    ArcComboboxOption("react", "React"), ArcComboboxOption("vue", "Vue"), ArcComboboxOption("svelte", "Svelte"),
+    ArcComboboxOption("solid", "Solid"), ArcComboboxOption("angular", "Angular", disabled = true), ArcComboboxOption("preact", "Preact"),
+)
+
+@Composable
+fun ComboboxPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            ArcCombobox("Framework", cbOptions, defaultValue = "react", description = "Type to filter the list.")
+            ArcCombobox("Fallback", cbOptions)
+            ArcCombobox("Locked", cbOptions, defaultValue = "vue", disabled = true)
+        }
+    }
+}
+
+@Composable
+private fun CbScene(open: Boolean = false, value: String? = null) {
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcCombobox("Framework", cbOptions, Modifier.width(320.dp), value = value, defaultValue = "react", defaultOpen = open) }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "cb-open" to ReferenceScenes.Scene(alignTop = true) { CbScene() },
+    "cb-pick" to ReferenceScenes.Scene(alignTop = true) { CbScene(open = true) },
+    "cb-change" to ReferenceScenes.Scene(alignTop = true) { changed -> CbScene(value = if (changed) "svelte" else "react") },
+    "cb-clear" to ReferenceScenes.Scene(alignTop = true) { changed -> CbScene(value = if (changed) "" else "react") },
     "mss-open" to ReferenceScenes.Scene(alignTop = true) { MsScene() },
     "mss-toggle" to ReferenceScenes.Scene(alignTop = true) { MsScene(open = true) },
     "mss-more" to ReferenceScenes.Scene(alignTop = true) { changed -> MsScene(value = if (changed) listOf("design", "engineering", "sales") else listOf("design", "engineering")) },

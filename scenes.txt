@@ -167,3 +167,8 @@ scene mss-open 400 360 press 100 74
 scene mss-toggle 400 360 press 160 205
 scene mss-more 400 120
 scene mss-clear 400 120
+page combobox 520 400
+scene cb-open 400 400 press 100 74
+scene cb-pick 400 400 press 160 199
+scene cb-change 400 120
+scene cb-clear 400 120
