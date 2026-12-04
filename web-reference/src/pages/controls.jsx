@@ -35,6 +35,7 @@ import { DateRangePicker, defaultDateRangePresets } from "@/registry/components/
 import { TimePicker } from "@/registry/components/time-picker/time-picker";
 import { TagInput } from "@/registry/components/tag-input/tag-input";
 import { Combobox } from "@/registry/components/combobox/combobox";
+import { MoneyInput } from "@/registry/components/money-input/money-input";
 import { MultiSelect } from "@/registry/components/multi-select/multi-select";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
@@ -425,8 +426,26 @@ function CbScene({ open, value }) {
   return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}>{value !== undefined ? <Combobox label="Framework" options={cbOptions} value={value} /> : <Combobox label="Framework" options={cbOptions} defaultValue="react" />}</div></div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes };
+function MoneyInputs() {
+  return <div className="page" style={{ gap: 24, width: 368 }}>
+    <MoneyInput label="Amount" defaultValue={125000} description="Sent the same business day." />
+    <MoneyInput label="Budget" defaultCurrency="EUR" min={1000} max={500000} />
+    <MoneyInput label="Locked" defaultValue={4200} currencies={["JPY"]} defaultCurrency="JPY" disabled quickAdd={[]} />
+  </div>;
+}
+function MiScene({ open, value, max }) {
+  const ref = useRefMs(null);
+  useEffectMs(() => { if (open) ref.current?.querySelector("button[aria-haspopup]")?.click(); }, []);
+  return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 360 }}>{value !== undefined ? <MoneyInput label="Amount" value={value} max={max} /> : <MoneyInput label="Amount" defaultValue={12000} max={max} />}</div></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs };
 export const scenes = {
+  "mi-chip": () => <MiScene />,
+  "mi-menu": () => <MiScene />,
+  "mi-pick": () => <MiScene open />,
+  "mi-change": ({ changed }) => <MiScene value={changed ? 9876500 : 125000} />,
+  "mi-limit": () => <MiScene max={14000} />,
   "cb-open": () => <CbScene />,
   "cb-pick": () => <CbScene open />,
   "cb-change": ({ changed }) => <CbScene value={changed ? "svelte" : "react"} />,

@@ -25,6 +25,7 @@ import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
 import arc.compose.components.ArcMultiSelect
+import arc.compose.components.ArcMoneyInput
 import arc.compose.components.ArcCombobox
 import arc.compose.components.ArcComboboxOption
 import arc.compose.components.ArcMultiSelectOption
@@ -610,7 +611,31 @@ private fun CbScene(open: Boolean = false, value: String? = null) {
     androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcCombobox("Framework", cbOptions, Modifier.width(320.dp), value = value, defaultValue = "react", defaultOpen = open) }
 }
 
+@Composable
+fun MoneyInputPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            ArcMoneyInput("Amount", defaultValue = 125000, description = "Sent the same business day.")
+            ArcMoneyInput("Budget", defaultCurrency = "EUR", min = 1000, max = 500000)
+            ArcMoneyInput("Locked", defaultValue = 4200, currencies = listOf("JPY"), defaultCurrency = "JPY", disabled = true, quickAdd = emptyList())
+        }
+    }
+}
+
+@Composable
+private fun MiScene(open: Boolean = false, value: Long? = null, max: Long? = null) {
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) {
+        if (value != null) ArcMoneyInput("Amount", Modifier.width(360.dp), value = value, max = max)
+        else ArcMoneyInput("Amount", Modifier.width(360.dp), defaultValue = 12000, max = max, defaultMenuOpen = open)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "mi-chip" to ReferenceScenes.Scene(alignTop = true) { MiScene() },
+    "mi-menu" to ReferenceScenes.Scene(alignTop = true) { MiScene() },
+    "mi-pick" to ReferenceScenes.Scene(alignTop = true) { MiScene(open = true) },
+    "mi-change" to ReferenceScenes.Scene(alignTop = true) { changed -> MiScene(value = if (changed) 9876500 else 125000) },
+    "mi-limit" to ReferenceScenes.Scene(alignTop = true) { MiScene(max = 14000) },
     "cb-open" to ReferenceScenes.Scene(alignTop = true) { CbScene() },
     "cb-pick" to ReferenceScenes.Scene(alignTop = true) { CbScene(open = true) },
     "cb-change" to ReferenceScenes.Scene(alignTop = true) { changed -> CbScene(value = if (changed) "svelte" else "react") },

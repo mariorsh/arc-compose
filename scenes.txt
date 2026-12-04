@@ -172,3 +172,9 @@ scene cb-open 400 400 press 100 74
 scene cb-pick 400 400 press 160 199
 scene cb-change 400 120
 scene cb-clear 400 120
+page moneyinput 520 600
+scene mi-chip 520 260 press 105 155
+scene mi-menu 520 480 press 340 90
+scene mi-pick 520 480 press 300 198
+scene mi-change 520 260
+scene mi-limit 520 260 press 105 155
