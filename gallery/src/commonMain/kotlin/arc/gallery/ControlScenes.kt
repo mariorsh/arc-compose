@@ -24,6 +24,7 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcRangeHistogramSlider
 import arc.compose.components.ArcRulerSlider
 import arc.compose.components.ArcElasticSlider
 import arc.compose.components.ArcElasticSliderMark
@@ -442,7 +443,28 @@ fun RulerSliderPage() {
     }
 }
 
+private val hsData: List<Float> = run {
+    var seed = 7L
+    fun next(): Double { seed = (seed * 16807L) % 2147483647L; return seed / 2147483647.0 }
+    List(400) { kotlin.math.round((next() + next() + next()) / 3 * 1000).toFloat() }
+}
+private val hsMoney: (Float) -> String = { "\$" + arc.compose.components.formatEnUs(it, 0) }
+
+@Composable
+fun RangeHistogramPage() {
+    var b by remember { mutableStateOf(300f to 650f) }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(372.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
+            ArcRangeHistogramSlider("Price", hsData, min = 0f, max = 1000f, step = 10f, defaultValue = 200f to 700f, format = hsMoney)
+            ArcRangeHistogramSlider("Budget", hsData, min = 0f, max = 1000f, step = 10f, bins = 20, value = b, onValueChange = { b = it }, format = hsMoney)
+            ArcRangeHistogramSlider("Disabled", hsData, min = 0f, max = 1000f, step = 10f, defaultValue = 100f to 900f, disabled = true)
+        }
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "hs-set" to ReferenceScenes.Scene { changed -> ArcRangeHistogramSlider("Price", hsData, Modifier.width(320.dp), min = 0f, max = 1000f, step = 10f, value = if (changed) 300f to 600f else 200f to 700f, onValueChange = {}, format = hsMoney) },
+    "hs-press" to ReferenceScenes.Scene { ArcRangeHistogramSlider("Price", hsData, Modifier.width(320.dp), min = 0f, max = 1000f, step = 10f, defaultValue = 200f to 700f, format = hsMoney) },
     "rs-set" to ReferenceScenes.Scene { changed -> ArcRulerSlider("Height", Modifier.width(320.dp), value = if (changed) 182f else 170f, onValueChange = {}, min = 100f, max = 220f, unit = "cm") },
     "rs-grow" to ReferenceScenes.Scene { changed -> ArcRulerSlider("Weight", Modifier.width(320.dp), value = if (changed) 100.5f else 99.5f, onValueChange = {}, min = 0f, max = 200f, step = .5f, unit = "kg") },
     "rs-tap" to ReferenceScenes.Scene { ArcRulerSlider("Height", Modifier.width(320.dp), defaultValue = 170f, min = 100f, max = 220f, unit = "cm") },

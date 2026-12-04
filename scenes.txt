@@ -135,3 +135,6 @@ page rulerslider 520 520
 scene rs-set 400 200
 scene rs-grow 400 200
 scene rs-tap 400 200 press 240 136
+page rangehistogram 520 640
+scene hs-set 400 200
+scene hs-press 400 200 press 304 100

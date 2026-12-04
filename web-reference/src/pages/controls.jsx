@@ -28,6 +28,7 @@ import { FloatingButtonGroup } from "@/registry/components/floating-button-group
 import { ElasticSlider } from "@/registry/components/elastic-slider/elastic-slider";
 import { Minus as MinusIcon, Plus as PlusIcon2 } from "lucide-react";
 import { RulerSlider } from "@/registry/components/ruler-slider/ruler-slider";
+import { RangeHistogramSlider } from "@/registry/components/range-histogram-slider/range-histogram-slider";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -312,8 +313,21 @@ function RulerSliders() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders };
+const hsData = (() => { let seed = 7; const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const out = []; for (let i = 0; i < 400; i++) out.push(Math.round(((next() + next() + next()) / 3) * 1000)); return out; })();
+const hsMoney = v => "$" + v.toLocaleString("en-US");
+function RangeHistograms() {
+  const [b, setB] = useState([300, 650]);
+  return <div className="page" style={{ gap: 32, width: 420 }}>
+    <RangeHistogramSlider label="Price" data={hsData} min={0} max={1000} step={10} defaultValue={[200, 700]} format={hsMoney} />
+    <RangeHistogramSlider label="Budget" data={hsData} min={0} max={1000} step={10} bins={20} value={b} onValueChange={setB} format={hsMoney} />
+    <RangeHistogramSlider label="Disabled" data={hsData} min={0} max={1000} step={10} defaultValue={[100, 900]} disabled />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms };
 export const scenes = {
+  "hs-set": ({ changed }) => <div style={{ width: 320 }}><RangeHistogramSlider label="Price" data={hsData} min={0} max={1000} step={10} value={changed ? [300, 600] : [200, 700]} onValueChange={() => {}} format={hsMoney} /></div>,
+  "hs-press": () => <div style={{ width: 320, "--focus-outline": "transparent" }}><RangeHistogramSlider label="Price" data={hsData} min={0} max={1000} step={10} defaultValue={[200, 700]} format={hsMoney} /></div>,
   "rs-set": ({ changed }) => <div style={{ width: 320 }}><RulerSlider label="Height" value={changed ? 182 : 170} onValueChange={() => {}} min={100} max={220} unit="cm" /></div>,
   "rs-grow": ({ changed }) => <div style={{ width: 320 }}><RulerSlider label="Weight" value={changed ? 100.5 : 99.5} onValueChange={() => {}} min={0} max={200} step={0.5} unit="kg" /></div>,
   "rs-tap": () => <div style={{ width: 320, "--focus-outline": "transparent" }}><RulerSlider label="Height" defaultValue={170} min={100} max={220} unit="cm" /></div>,
