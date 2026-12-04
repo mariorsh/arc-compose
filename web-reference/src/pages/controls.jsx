@@ -18,6 +18,9 @@ import { IconMorph } from "@/registry/components/icon-morph/icon-morph";
 import { ButtonGroup } from "@/registry/components/button-group/button-group";
 import { Pencil as PencilIcon, Link as LinkIcon, Download as DownloadIcon, Copy as CopyIcon, Trash2 as TrashIcon, Archive as ArchiveIcon, Undo2 as UndoIcon, Redo2 as RedoIcon } from "lucide-react";
 import { ConfirmMorph } from "@/registry/components/confirm-morph/confirm-morph";
+import { MorphSelect } from "@/registry/components/morph-select/morph-select";
+import { CircleDashed as CircleDashedIcon, CircleDot as CircleDotIcon, CircleCheck as CircleCheckIcon, CircleX as CircleXIcon, Clock as ClockIcon } from "lucide-react";
+import { useEffect as useEffectMs, useRef as useRefMs } from "react";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -199,8 +202,32 @@ function Confirms() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms };
+const msTz = [{ value: "lisbon", label: "Lisbon", meta: "UTC+0" }, { value: "zurich", label: "Zurich", meta: "UTC+1" }, { value: "athens", label: "Athens", meta: "UTC+2" }, { value: "dubai", label: "Dubai", meta: "UTC+4" }, { value: "tokyo", label: "Tokyo", meta: "UTC+9" }];
+const msStatus = [{ value: "backlog", label: "Backlog", icon: bgIcon(CircleDashedIcon) }, { value: "todo", label: "Todo", icon: bgIcon(ClockIcon) }, { value: "progress", label: "In progress", icon: bgIcon(CircleDotIcon) }, { value: "done", label: "Done", icon: bgIcon(CircleCheckIcon) }, { value: "cancelled", label: "Cancelled", icon: bgIcon(CircleXIcon), disabled: true }];
+const msGroups = [{ label: "Europe", options: [{ value: "lisbon", label: "Lisbon" }, { value: "zurich", label: "Zurich" }] }, { label: "Asia", options: [{ value: "dubai", label: "Dubai" }, { value: "tokyo", label: "Tokyo" }] }];
+const msCities = ["Amsterdam", "Berlin", "Copenhagen", "Dublin", "Helsinki", "Lisbon", "Madrid", "Oslo", "Paris", "Rome", "Vienna", "Zurich"].map(c => ({ value: c.toLowerCase(), label: c }));
+function MsOpen({ children }) {
+  const ref = useRefMs(null);
+  useEffectMs(() => { const b = ref.current?.querySelector("button[role=combobox]"); b?.click(); if (b) b.style.setProperty("outline", "none", "important"); }, []);
+  return <div ref={ref} style={{ display: "flex" }}>{children}</div>;
+}
+const msTop = { alignSelf: "start", justifySelf: "start", padding: 24, display: "flex" };
+function MorphSelects() {
+  return <div className="page" style={{ gap: 20, alignItems: "flex-start" }}>
+    <MorphSelect label="Timezone" items={msTz} defaultValue="lisbon" />
+    <MorphSelect label="Status" items={msStatus} defaultValue="progress" />
+    <MorphSelect label="Region" items={msGroups} />
+    <MorphSelect label="City" items={msCities} defaultValue="oslo" disabled />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects };
 export const scenes = {
+  "ms-open": () => <div style={msTop}><MorphSelect label="Timezone" items={msTz} defaultValue="lisbon" /></div>,
+  "ms-close": () => <div style={msTop}><MsOpen><MorphSelect label="Timezone" items={msTz} defaultValue="lisbon" /></MsOpen></div>,
+  "ms-pick": () => <div style={msTop}><MsOpen><MorphSelect label="Status" items={msStatus} defaultValue="todo" /></MsOpen></div>,
+  "ms-groups": () => <div style={msTop}><MsOpen><MorphSelect label="Region" items={msGroups} /></MsOpen></div>,
+  "ms-search": () => <div style={msTop}><MorphSelect label="City" items={msCities} defaultValue="oslo" maxListHeight={600} /></div>,
   "confirm-open": () => <ConfirmMorph label="Delete project" icon={bgIcon(TrashIcon)} {...noTimeout} />,
   "confirm-done": ({ changed }) => <ConfirmMorph label="Delete project" state={changed ? "done" : "confirming"} onUndo={() => {}} {...noTimeout} />,
   "confirm-pending": ({ changed }) => <ConfirmMorph label="Delete project" state={changed ? "pending" : "confirming"} {...noTimeout} />,

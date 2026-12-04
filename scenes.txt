@@ -106,3 +106,9 @@ scene confirm-pending 420 120
 scene confirm-shrink 420 120
 scene confirm-count 420 120 press 300 60
 scene confirm-hold 420 120 press 300 60
+page morphselect 520 440
+scene ms-open 420 380 press 80 74
+scene ms-close 420 380 press 80 74
+scene ms-pick 420 380 press 80 234
+scene ms-groups 420 380
+scene ms-search 420 620 press 80 74

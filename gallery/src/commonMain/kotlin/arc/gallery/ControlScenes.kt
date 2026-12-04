@@ -24,6 +24,9 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcMorphSelect
+import arc.compose.components.ArcMorphSelectOption
+import arc.compose.components.ArcMorphSelectGroup
 import arc.compose.components.ArcConfirmMorph
 import arc.compose.components.ArcConfirmMorphState
 import arc.compose.components.ArcConfirmMode
@@ -300,7 +303,40 @@ fun ConfirmPage() {
     }
 }
 
+private val msTz = listOf(
+    ArcMorphSelectOption("lisbon", "Lisbon", meta = "UTC+0"), ArcMorphSelectOption("zurich", "Zurich", meta = "UTC+1"),
+    ArcMorphSelectOption("athens", "Athens", meta = "UTC+2"), ArcMorphSelectOption("dubai", "Dubai", meta = "UTC+4"), ArcMorphSelectOption("tokyo", "Tokyo", meta = "UTC+9"),
+)
+private val msStatus = listOf(
+    ArcMorphSelectOption("backlog", "Backlog", ArcIcon.CircleDashed), ArcMorphSelectOption("todo", "Todo", ArcIcon.Clock),
+    ArcMorphSelectOption("progress", "In progress", ArcIcon.CircleDot), ArcMorphSelectOption("done", "Done", ArcIcon.CircleCheck),
+    ArcMorphSelectOption("cancelled", "Cancelled", ArcIcon.CircleX, disabled = true),
+)
+private val msGroups = listOf(
+    ArcMorphSelectGroup("Europe", listOf(ArcMorphSelectOption("lisbon", "Lisbon"), ArcMorphSelectOption("zurich", "Zurich"))),
+    ArcMorphSelectGroup("Asia", listOf(ArcMorphSelectOption("dubai", "Dubai"), ArcMorphSelectOption("tokyo", "Tokyo"))),
+)
+private val msCities = listOf("Amsterdam", "Berlin", "Copenhagen", "Dublin", "Helsinki", "Lisbon", "Madrid", "Oslo", "Paris", "Rome", "Vienna", "Zurich").map { ArcMorphSelectOption(it.lowercase(), it) }
+
+@Composable
+private fun MsTop(content: @Composable () -> Unit) = androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { content() }
+
+@Composable
+fun MorphSelectPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        ArcMorphSelect("Timezone", msTz, defaultValue = "lisbon")
+        ArcMorphSelect("Status", msStatus, defaultValue = "progress")
+        ArcMorphSelect("Region", msGroups)
+        ArcMorphSelect("City", msCities, defaultValue = "oslo", disabled = true)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "ms-open" to ReferenceScenes.Scene(alignTop = true) { MsTop { ArcMorphSelect("Timezone", msTz, defaultValue = "lisbon") } },
+    "ms-close" to ReferenceScenes.Scene(alignTop = true) { MsTop { ArcMorphSelect("Timezone", msTz, defaultValue = "lisbon", defaultOpen = true) } },
+    "ms-pick" to ReferenceScenes.Scene(alignTop = true) { MsTop { ArcMorphSelect("Status", msStatus, defaultValue = "todo", defaultOpen = true) } },
+    "ms-groups" to ReferenceScenes.Scene(alignTop = true) { MsTop { ArcMorphSelect("Region", msGroups, defaultOpen = true) } },
+    "ms-search" to ReferenceScenes.Scene(alignTop = true) { MsTop { ArcMorphSelect("City", msCities, defaultValue = "oslo", maxListHeight = 600.dp) } },
     "confirm-open" to ReferenceScenes.Scene { ArcConfirmMorph("Delete project", icon = ArcIcon.Trash2, confirmTimeoutMs = 0, resultTimeoutMs = 0) },
     "confirm-done" to ReferenceScenes.Scene { changed -> ArcConfirmMorph("Delete project", state = if (changed) ArcConfirmMorphState.Done else ArcConfirmMorphState.Confirming, onUndo = {}, confirmTimeoutMs = 0, resultTimeoutMs = 0) },
     "confirm-pending" to ReferenceScenes.Scene { changed -> ArcConfirmMorph("Delete project", state = if (changed) ArcConfirmMorphState.Pending else ArcConfirmMorphState.Confirming, confirmTimeoutMs = 0, resultTimeoutMs = 0) },

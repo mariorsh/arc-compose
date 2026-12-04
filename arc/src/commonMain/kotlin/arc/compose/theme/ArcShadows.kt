@@ -47,3 +47,17 @@ fun Modifier.boxShadow(shadow: ArcShadow, shape: Shape): Modifier =
         if (l.color.alpha <= 0f) m
         else m.dropShadow(shape, Shadow(radius = l.blur, color = l.color, spread = l.spread, offset = DpOffset(l.x, l.y)))
     }
+
+/** CSS box-shadow interpolation: the shorter list is padded with transparent zero layers, then each layer lerps. */
+fun lerpShadow(a: ArcShadow, b: ArcShadow, t: Float): ArcShadow {
+    if (t <= 0f) return a
+    if (t >= 1f) return b
+    val n = maxOf(a.layers.size, b.layers.size)
+    val zero = ShadowLayer(0.dp, 0.dp, Color.Transparent)
+    fun l(x: Dp, y: Dp) = x + (y - x) * t
+    return ArcShadow(List(n) { i ->
+        val p = a.layers.getOrElse(i) { zero.copy(color = b.layers[i].color.copy(alpha = 0f)) }
+        val q = b.layers.getOrElse(i) { zero.copy(color = a.layers[i].color.copy(alpha = 0f)) }
+        ShadowLayer(l(p.y, q.y), l(p.blur, q.blur), androidx.compose.ui.graphics.lerp(p.color, q.color, t), l(p.spread, q.spread), l(p.x, q.x))
+    })
+}
