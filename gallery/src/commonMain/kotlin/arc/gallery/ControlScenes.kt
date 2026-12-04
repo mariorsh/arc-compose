@@ -24,6 +24,7 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcTimePicker
 import arc.compose.components.ArcDateRangePicker
 import arc.compose.components.ArcDateRange
 import arc.compose.components.ArcDateRangePreset
@@ -526,7 +527,29 @@ private fun DrpScene(open: Boolean) {
     androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcDateRangePicker(value = v, onChange = { v = it }, presets = drpPresets, defaultOpen = open) }
 }
 
+@Composable
+fun TimePickerPage() {
+    var a by remember { mutableStateOf("09:00") }
+    var b by remember { mutableStateOf("17:30") }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            ArcTimePicker("Start time", value = a, onChange = { a = it })
+            ArcTimePicker("End time", value = b, onChange = { b = it }, use24h = true, description = "Shown in your local time zone.")
+            ArcTimePicker("Locked", value = "12:00", disabled = true)
+        }
+    }
+}
+
+@Composable
+private fun TpScene(open: Boolean) {
+    var v by remember { mutableStateOf("09:00") }
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcTimePicker("Start time", Modifier.width(320.dp), value = v, onChange = { v = it }, defaultOpen = open) }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "tp-open" to ReferenceScenes.Scene(alignTop = true) { TpScene(false) },
+    "tp-pick" to ReferenceScenes.Scene(alignTop = true) { TpScene(true) },
+    "tp-change" to ReferenceScenes.Scene(alignTop = true) { changed -> androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcTimePicker("Start time", Modifier.width(320.dp), value = if (changed) "08:15" else "09:00") } },
     "drp-open" to ReferenceScenes.Scene(alignTop = true) { DrpScene(false) },
     "drp-pick" to ReferenceScenes.Scene(alignTop = true) { DrpScene(true) },
     "drp-preset" to ReferenceScenes.Scene(alignTop = true) { DrpScene(true) },

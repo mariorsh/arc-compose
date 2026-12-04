@@ -83,13 +83,13 @@ private fun dateParts(d: LocalDate): List<Pair<Boolean, String>> {
 
 /** Each part rolls with time: a later date rises from below, an earlier one drops from above. */
 @Composable
-internal fun androidx.compose.animation.AnimatedVisibilityScope.valueRoll(direction: Int, em: Dp, reduced: Boolean): Modifier =
+internal fun androidx.compose.animation.AnimatedVisibilityScope.valueRoll(direction: Int, em: Dp, reduced: Boolean, exitMs: Int = 140): Modifier =
     if (reduced) presence(MotionFrame(alpha = 0f), MotionFrame(alpha = 0f), MotionSpecs.all(ArcMotion.tween(ArcMotion.Duration.instant)), MotionSpecs.all(ArcMotion.tween(ArcMotion.Duration.instant)))
     else presence(
         MotionFrame(alpha = 0f, y = em * (.35f * direction), blur = ArcMotion.Blur.soft.dp),
         MotionFrame(alpha = 0f, y = em * (-.3f * direction), blur = ArcMotion.Blur.subtle.dp),
         MotionSpecs.all(ArcMotion.tween(ArcMotion.Duration.standard, ArcMotion.Ease.enter)),
-        MotionSpecs.all(tween(140, easing = ArcMotion.Ease.standard)),
+        MotionSpecs.all(tween(exitMs, easing = ArcMotion.Ease.standard)),
     )
 
 /** The footer confirms the pick: new copy rises in with a soft blur while the old line lifts away. */
@@ -112,6 +112,7 @@ internal fun PickerTrigger(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    strokeWidth: Float = 1.75f,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {
     val c = ArcTheme.colors
@@ -139,9 +140,9 @@ internal fun PickerTrigger(
         horizontalArrangement = Arrangement.spacedBy(9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ArcIconView(icon, size = 16.dp, color = c.textMuted, strokeWidth = 1.75f)
+        ArcIconView(icon, size = 16.dp, color = c.textMuted, strokeWidth = strokeWidth)
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) { content() }
-        ArcIconView(ArcIcon.ChevronDown, Modifier.graphicsLayer { rotationZ = turn }, size = 16.dp, color = c.textMuted, strokeWidth = 1.75f)
+        ArcIconView(ArcIcon.ChevronDown, Modifier.graphicsLayer { rotationZ = turn }, size = 16.dp, color = c.textMuted, strokeWidth = strokeWidth)
     }
 }
 

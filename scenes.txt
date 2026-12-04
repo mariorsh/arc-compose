@@ -154,3 +154,7 @@ scene drp-next 760 420 press 706 50
 scene drp-apply 760 420 press 684 350
 scene drp-compact 400 480 press 90 46
 scene drp-change 400 120
+page timepicker 520 360
+scene tp-open 400 400 press 100 74
+scene tp-pick 400 400 press 160 262
+scene tp-change 400 120

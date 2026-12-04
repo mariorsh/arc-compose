@@ -32,6 +32,7 @@ import { RangeHistogramSlider } from "@/registry/components/range-histogram-slid
 import { Calendar } from "@/registry/components/calendar/calendar";
 import { DatePicker } from "@/registry/components/date-picker/date-picker";
 import { DateRangePicker, defaultDateRangePresets } from "@/registry/components/date-range-picker/date-range-picker";
+import { TimePicker } from "@/registry/components/time-picker/time-picker";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -369,8 +370,26 @@ function DrpScene({ open }) {
   return <div ref={ref} className="drp" style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}>{drpStyle}<DateRangePicker value={v} onChange={setV} presets={drpPresets} /></div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers };
+function TimePickers() {
+  const [a, setA] = useState("09:00"), [b, setB] = useState("17:30");
+  return <div className="page" style={{ gap: 24, width: 368 }}>
+    <TimePicker label="Start time" value={a} onChange={setA} />
+    <TimePicker label="End time" value={b} onChange={setB} format="24h" description="Shown in your local time zone." />
+    <TimePicker label="Locked" value="12:00" disabled />
+  </div>;
+}
+function TpScene({ open }) {
+  const ref = useRefMs(null);
+  const [v, setV] = useState("09:00");
+  useEffectMs(() => { if (open) ref.current?.querySelector("button[aria-haspopup]")?.click(); }, []);
+  return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}><TimePicker label="Start time" value={v} onChange={setV} /></div></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers };
 export const scenes = {
+  "tp-open": () => <TpScene />,
+  "tp-pick": () => <TpScene open />,
+  "tp-change": ({ changed }) => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex" }}><div style={{ width: 320 }}><TimePicker label="Start time" value={changed ? "08:15" : "09:00"} /></div></div>,
   "drp-open": () => <DrpScene />,
   "drp-pick": () => <DrpScene open />,
   "drp-preset": () => <DrpScene open />,
