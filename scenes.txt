@@ -146,3 +146,11 @@ page datepicker 520 360
 scene dp-open 400 520 press 100 73
 scene dp-pick 400 520 press 225 341
 scene dp-change 400 120
+page daterangepicker 520 280
+scene drp-open 760 420 press 90 46
+scene drp-pick 760 420 press 560 220
+scene drp-preset 760 420 press 84 118
+scene drp-next 760 420 press 706 50
+scene drp-apply 760 420 press 684 350
+scene drp-compact 400 480 press 90 46
+scene drp-change 400 120

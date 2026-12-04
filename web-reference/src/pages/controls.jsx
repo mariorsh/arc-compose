@@ -31,6 +31,7 @@ import { RulerSlider } from "@/registry/components/ruler-slider/ruler-slider";
 import { RangeHistogramSlider } from "@/registry/components/range-histogram-slider/range-histogram-slider";
 import { Calendar } from "@/registry/components/calendar/calendar";
 import { DatePicker } from "@/registry/components/date-picker/date-picker";
+import { DateRangePicker, defaultDateRangePresets } from "@/registry/components/date-range-picker/date-range-picker";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -350,8 +351,33 @@ function DpOpen({ children }) {
 }
 function DpPick({ open }) { const [v, setV] = useState(new Date(2025, 2, 12)); const p = <div style={{ width: 320 }}><DatePicker label="Due date" value={v} onChange={setV} /></div>; return open ? <DpOpen>{p}</DpOpen> : <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}>{p}</div>; }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers };
+const drpToday = new Date(2025, 2, 20);
+const drpPresets = defaultDateRangePresets.map(p => ({ label: p.label, range: () => p.range(drpToday) }));
+const drpStyle = <style>{".drp [data-date]:focus-visible > span { background: transparent !important; }"}</style>;
+function DateRangePickers() {
+  const [a, setA] = useState({ start: new Date(2025, 2, 3), end: new Date(2025, 2, 10) }), [b, setB] = useState(null), [c, setC] = useState({ start: new Date(2025, 1, 24), end: new Date(2025, 2, 9) });
+  return <div className="page" style={{ gap: 24, alignItems: "flex-start" }}>
+    <DateRangePicker value={a} onChange={setA} presets={drpPresets} />
+    <DateRangePicker value={b} onChange={setB} presets={drpPresets} />
+    <DateRangePicker value={c} onChange={setC} presets={drpPresets} />
+  </div>;
+}
+function DrpScene({ open }) {
+  const ref = useRefMs(null);
+  const [v, setV] = useState({ start: new Date(2025, 2, 3), end: new Date(2025, 2, 10) });
+  useEffectMs(() => { if (open) ref.current?.querySelector("button[aria-haspopup]")?.click(); }, []);
+  return <div ref={ref} className="drp" style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}>{drpStyle}<DateRangePicker value={v} onChange={setV} presets={drpPresets} /></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers };
 export const scenes = {
+  "drp-open": () => <DrpScene />,
+  "drp-pick": () => <DrpScene open />,
+  "drp-preset": () => <DrpScene open />,
+  "drp-next": () => <DrpScene open />,
+  "drp-apply": () => <DrpScene open />,
+  "drp-compact": () => <DrpScene />,
+  "drp-change": ({ changed }) => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex" }}><DateRangePicker value={changed ? { start: new Date(2025, 2, 14), end: new Date(2025, 3, 2) } : { start: new Date(2025, 2, 3), end: new Date(2025, 2, 10) }} presets={drpPresets} /></div>,
   "dp-open": () => <DpPick />,
   "dp-pick": () => <DpPick open />,
   "dp-change": ({ changed }) => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex" }}><div style={{ width: 320 }}><DatePicker label="Due date" value={changed ? new Date(2025, 3, 3) : new Date(2025, 2, 12)} onChange={() => {}} /></div></div>,

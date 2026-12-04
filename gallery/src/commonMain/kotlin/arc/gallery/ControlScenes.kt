@@ -24,6 +24,10 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcDateRangePicker
+import arc.compose.components.ArcDateRange
+import arc.compose.components.ArcDateRangePreset
+import arc.compose.components.defaultDateRangePresets
 import arc.compose.components.ArcDatePicker
 import arc.compose.components.ArcCalendar
 import arc.compose.components.weekday
@@ -500,7 +504,36 @@ private fun DpPick(open: Boolean) {
     androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcDatePicker("Due date", Modifier.width(320.dp), value = v, onChange = { v = it }, defaultOpen = open) }
 }
 
+private val drpPresets = defaultDateRangePresets.map { p -> ArcDateRangePreset(p.label) { p.range(LocalDate(2025, 3, 20)) } }
+
+@Composable
+fun DateRangePickerPage() {
+    var a by remember { mutableStateOf<ArcDateRange?>(ArcDateRange(LocalDate(2025, 3, 3), LocalDate(2025, 3, 10))) }
+    var b by remember { mutableStateOf<ArcDateRange?>(null) }
+    var c by remember { mutableStateOf<ArcDateRange?>(ArcDateRange(LocalDate(2025, 2, 24), LocalDate(2025, 3, 9))) }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            ArcDateRangePicker(value = a, onChange = { a = it }, presets = drpPresets)
+            ArcDateRangePicker(value = b, onChange = { b = it }, presets = drpPresets)
+            ArcDateRangePicker(value = c, onChange = { c = it }, presets = drpPresets)
+        }
+    }
+}
+
+@Composable
+private fun DrpScene(open: Boolean) {
+    var v by remember { mutableStateOf<ArcDateRange?>(ArcDateRange(LocalDate(2025, 3, 3), LocalDate(2025, 3, 10))) }
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcDateRangePicker(value = v, onChange = { v = it }, presets = drpPresets, defaultOpen = open) }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "drp-open" to ReferenceScenes.Scene(alignTop = true) { DrpScene(false) },
+    "drp-pick" to ReferenceScenes.Scene(alignTop = true) { DrpScene(true) },
+    "drp-preset" to ReferenceScenes.Scene(alignTop = true) { DrpScene(true) },
+    "drp-next" to ReferenceScenes.Scene(alignTop = true) { DrpScene(true) },
+    "drp-apply" to ReferenceScenes.Scene(alignTop = true) { DrpScene(true) },
+    "drp-compact" to ReferenceScenes.Scene(alignTop = true) { DrpScene(false) },
+    "drp-change" to ReferenceScenes.Scene(alignTop = true) { changed -> androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcDateRangePicker(value = if (changed) ArcDateRange(LocalDate(2025, 3, 14), LocalDate(2025, 4, 2)) else ArcDateRange(LocalDate(2025, 3, 3), LocalDate(2025, 3, 10)), presets = drpPresets) } },
     "dp-open" to ReferenceScenes.Scene(alignTop = true) { DpPick(false) },
     "dp-pick" to ReferenceScenes.Scene(alignTop = true) { DpPick(true) },
     "dp-change" to ReferenceScenes.Scene(alignTop = true) { changed -> androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcDatePicker("Due date", Modifier.width(320.dp), value = if (changed) LocalDate(2025, 4, 3) else LocalDate(2025, 3, 12), onChange = {}) } },
