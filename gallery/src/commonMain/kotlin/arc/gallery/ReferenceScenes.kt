@@ -64,6 +64,7 @@ object ReferenceScenes {
         "expandingsearch" to { ExpandingSearchPage() },
         "expandingbuttongroup" to { ExpandingButtonGroupPage() },
         "floatingbuttongroup" to { FloatingButtonGroupPage() },
+        "elasticslider" to { ElasticSliderPage() },
     )
 
     /** `alignTop` scenes sit at the top of the frame and fill its width, like the web demos that wrap them in a full-width box. */

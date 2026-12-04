@@ -24,6 +24,8 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcElasticSlider
+import arc.compose.components.ArcElasticSliderMark
 import arc.compose.components.ArcFloatingButtonGroup
 import arc.compose.components.ArcFloatingButtonGroupAction as FbgA
 import arc.compose.components.ArcFloatingButtonGroupSeparator
@@ -88,6 +90,7 @@ import arc.compose.components.ArcToggleGroupMultiple
 import arc.compose.components.ArcToggleGroupSize
 import arc.compose.components.ArcToggleOption
 import arc.compose.theme.ArcIcon
+import arc.compose.theme.ArcIconView
 import arc.compose.theme.ArcText
 import arc.compose.theme.ArcTheme
 
@@ -409,7 +412,26 @@ fun FloatingButtonGroupPage() {
     }
 }
 
+private val elMarks = listOf(ArcElasticSliderMark(0f, "Low"), ArcElasticSliderMark(25f, "25"), ArcElasticSliderMark(50f, "Medium"), ArcElasticSliderMark(75f, "75"), ArcElasticSliderMark(100f, "High"))
+
+@Composable
+fun ElasticSliderPage() {
+    var a by remember { mutableStateOf(40f) }
+    var b by remember { mutableStateOf(50f) }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(372.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
+            ArcElasticSlider("Volume", value = a, onValueChange = { a = it }, startIcon = { ArcIconView(ArcIcon.Minus, size = 16.dp) }, endIcon = { ArcIconView(ArcIcon.Plus, size = 16.dp) })
+            ArcElasticSlider("Quality", value = b, onValueChange = { b = it }, step = 5f, marks = elMarks)
+            ArcElasticSlider("Opacity", defaultValue = .6f, min = 0f, max = 1f, step = .05f, format = { "${kotlin.math.round(it * 100).toInt()}%" }, showValue = false)
+            ArcElasticSlider("Disabled", defaultValue = 30f, disabled = true)
+        }
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "el-set" to ReferenceScenes.Scene { changed -> ArcElasticSlider("Volume", Modifier.width(320.dp), value = if (changed) 80f else 20f, onValueChange = {}) },
+    "el-press" to ReferenceScenes.Scene { ArcElasticSlider("Volume", Modifier.width(320.dp), defaultValue = 20f) },
+    "el-detent" to ReferenceScenes.Scene { ArcElasticSlider("Volume", Modifier.width(320.dp), defaultValue = 20f, marks = listOf(ArcElasticSliderMark(25f), ArcElasticSliderMark(50f), ArcElasticSliderMark(75f))) },
     "fbg-hover" to ReferenceScenes.Scene(alignTop = true) { FbgTop { ArcFloatingButtonGroup(fbgDoc, "Document") } },
     "fbg-press" to ReferenceScenes.Scene(alignTop = true) { FbgTop { ArcFloatingButtonGroup(fbgDoc, "Document") } },
     "fbg-format" to ReferenceScenes.Scene(alignTop = true) { FbgTop { ArcFloatingButtonGroup(fbgFormat, "Format", iconOnly = true, variant = ArcFloatingButtonGroupVariant.Floating) } },

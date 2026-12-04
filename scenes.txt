@@ -127,3 +127,7 @@ scene fbg-hover 420 120 hover 150 47
 scene fbg-press 420 120 press 150 47
 scene fbg-format 420 120 hover 87 47
 scene fbg-vertical 300 200 hover 60 72
+page elasticslider 520 480
+scene el-set 400 140
+scene el-press 400 140 press 275 84
+scene el-detent 400 140 press 200 84

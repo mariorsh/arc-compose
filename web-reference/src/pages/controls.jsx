@@ -25,6 +25,8 @@ import { ExpandingSearch } from "@/registry/components/expanding-search/expandin
 import { FileText as FileTextIcon, Folder as FolderIcon, Users as UsersIcon } from "lucide-react";
 import { ExpandingButtonGroup } from "@/registry/components/expanding-button-group/expanding-button-group";
 import { FloatingButtonGroup } from "@/registry/components/floating-button-group/floating-button-group";
+import { ElasticSlider } from "@/registry/components/elastic-slider/elastic-slider";
+import { Minus as MinusIcon, Plus as PlusIcon2 } from "lucide-react";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -289,8 +291,22 @@ function FloatingButtonGroups() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups };
+const elMarks = [{ value: 0, label: "Low" }, { value: 25, label: "25" }, { value: 50, label: "Medium" }, { value: 75, label: "75" }, { value: 100, label: "High" }];
+function ElasticSliders() {
+  const [a, setA] = useState(40), [b, setB] = useState(50);
+  return <div className="page" style={{ gap: 32, width: 420 }}>
+    <ElasticSlider label="Volume" value={a} onValueChange={setA} startIcon={<MinusIcon size={16} />} endIcon={<PlusIcon2 size={16} />} />
+    <ElasticSlider label="Quality" value={b} onValueChange={setB} step={5} marks={elMarks} />
+    <ElasticSlider label="Opacity" defaultValue={0.6} min={0} max={1} step={0.05} format={v => `${Math.round(v * 100)}%`} showValue={false} />
+    <ElasticSlider label="Disabled" defaultValue={30} disabled />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders };
 export const scenes = {
+  "el-set": ({ changed }) => <div style={{ width: 320 }}><ElasticSlider label="Volume" value={changed ? 80 : 20} onValueChange={() => {}} /></div>,
+  "el-press": () => <div style={{ width: 320, "--focus-outline": "transparent" }}><ElasticSlider label="Volume" defaultValue={20} /></div>,
+  "el-detent": () => <div style={{ width: 320, "--focus-outline": "transparent" }}><ElasticSlider label="Volume" defaultValue={20} marks={[25, 50, 75]} /></div>,
   "fbg-hover": () => <div style={fbgTop}><FloatingButtonGroup label="Document" items={fbgDoc} /></div>,
   "fbg-press": () => <div style={fbgTop}><FloatingButtonGroup label="Document" items={fbgDoc} /></div>,
   "fbg-format": () => <div style={fbgTop}><FloatingButtonGroup label="Format" items={fbgFormat} iconOnly variant="floating" /></div>,
