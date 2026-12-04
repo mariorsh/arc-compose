@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,6 +22,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import arc.compose.components.ArcShortcutRecorder
+import arc.compose.components.ArcShortcutRecorderController
+import arc.compose.components.ArcShortcutKeys
+import arc.compose.components.ArcShortcutList
+import arc.compose.components.ArcShortcutListGroup
+import arc.compose.components.ArcShortcutListItem
+import arc.compose.components.ArcShortcutPlatform
+import arc.compose.components.ArcKbdSize
+import arc.compose.components.ArcKeyStroke
+import androidx.compose.runtime.LaunchedEffect
 import arc.compose.components.ArcBillingOption
 import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
@@ -751,7 +764,74 @@ private fun PiScene(open: Boolean = false, value: String? = null) {
     }
 }
 
+private val SrList = listOf(
+    ArcShortcutListGroup("General", listOf(ArcShortcutListItem("Command menu", "mod+k"), ArcShortcutListItem("Search", "mod+f"), ArcShortcutListItem("Settings", "mod+,"))),
+    ArcShortcutListGroup("Editing", listOf(ArcShortcutListItem("Paste as plain text", "mod+shift+v"), ArcShortcutListItem("Duplicate line", "alt+shift+down"), ArcShortcutListItem("Toggle sidebar", "mod+b"))),
+)
+private val Mac = ArcShortcutPlatform.Mac
+
+@Composable
+fun ShortcutRecorderPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(272.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            ArcShortcutRecorder("Command menu", platform = Mac, defaultValue = "mod+k")
+            ArcShortcutRecorder("Quick search", platform = Mac, description = "Works anywhere in the app")
+            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                ArcShortcutKeys("mod+shift+p", platform = Mac)
+                ArcShortcutKeys("ctrl+alt+delete", platform = ArcShortcutPlatform.Other, size = ArcKbdSize.Sm)
+            }
+        }
+    }
+}
+
+@Composable
+fun ShortcutListPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        // Like the web page, the list runs past the bottom of the frame instead of being squeezed into it.
+        androidx.compose.foundation.layout.Box(Modifier.wrapContentHeight(androidx.compose.ui.Alignment.Top, unbounded = true)) { SlScene() }
+    }
+}
+
+/** "meta+shift+k" holds ⌘ and ⇧ and presses K, like the web scene's keyboard events. */
+private fun srStroke(chord: String): ArcKeyStroke {
+    val p = chord.split("+")
+    return ArcKeyStroke(p.last(), meta = "meta" in p, ctrl = "ctrl" in p, alt = "alt" in p, shift = "shift" in p)
+}
+
+@Composable
+private fun SrScene(record: Boolean = false, pre: String? = null, keys: String? = null, defaultValue: String? = null, value: String? = null, controlled: Boolean = false) {
+    val ctl = remember { ArcShortcutRecorderController() }
+    LaunchedEffect(Unit) {
+        if (record) ctl.startRecording()
+        if (pre != null) { kotlinx.coroutines.delay(60); ctl.keyDown(srStroke(pre)) }
+    }
+    // Keys land right after the frame that shows the change, as the web scene's effect dispatches them.
+    val sent = remember { arrayOf<String?>(null) }
+    androidx.compose.runtime.SideEffect { if (keys != null && sent[0] != keys) { sent[0] = keys; ctl.keyDown(srStroke(keys)) } }
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp).width(320.dp)) {
+        ArcShortcutRecorder("Command menu", platform = Mac, value = value, controlled = controlled, defaultValue = defaultValue, controller = ctl)
+    }
+}
+
+@Composable
+private fun SlScene(hold: Boolean = false, query: String? = null) {
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(query) { if (query != null) runCatching { focus.requestFocus() } }
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp).wrapContentWidth(androidx.compose.ui.Alignment.Start, unbounded = true).width(320.dp)) {
+        ArcShortcutList(SrList, platform = Mac, pressedKeys = if (hold) setOf("meta") else emptySet(), query = query ?: "", searchFocusRequester = focus)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "sr-record" to ReferenceScenes.Scene(alignTop = true) { SrScene() },
+    "sr-chord" to ReferenceScenes.Scene(alignTop = true) { changed -> SrScene(record = true, keys = if (changed) "meta+shift" else null) },
+    "sr-commit" to ReferenceScenes.Scene(alignTop = true) { changed -> SrScene(record = true, pre = "meta+shift", keys = if (changed) "meta+shift+k" else null) },
+    "sr-conflict" to ReferenceScenes.Scene(alignTop = true) { changed -> SrScene(record = true, defaultValue = "mod+k", keys = if (changed) "meta+w" else null) },
+    "sr-nudge" to ReferenceScenes.Scene(alignTop = true) { changed -> SrScene(record = true, keys = if (changed) "k" else null) },
+    "sr-clear" to ReferenceScenes.Scene(alignTop = true) { SrScene(defaultValue = "mod+shift+k") },
+    "sr-change" to ReferenceScenes.Scene(alignTop = true) { changed -> SrScene(value = if (changed) "mod+shift+k" else "mod+k", controlled = true) },
+    "sl-hold" to ReferenceScenes.Scene(alignTop = true) { changed -> SlScene(hold = changed) },
+    "sl-search" to ReferenceScenes.Scene(alignTop = true) { changed -> SlScene(query = if (changed) "pa" else null) },
     "cp-open" to ReferenceScenes.Scene(alignTop = true) { CpScene() },
     "cp-area" to ReferenceScenes.Scene(alignTop = true) { CpScene(open = true, swatches = true) },
     "cp-hue" to ReferenceScenes.Scene(alignTop = true) { CpScene(open = true, swatches = true) },

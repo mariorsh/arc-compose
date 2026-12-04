@@ -40,6 +40,7 @@ import { PhoneInput } from "@/registry/components/phone-input/phone-input";
 import { ScrubInput } from "@/registry/components/scrub-input/scrub-input";
 import { MentionInput } from "@/registry/components/mention-input/mention-input";
 import { ColorPicker } from "@/registry/components/color-picker/color-picker";
+import { ShortcutRecorder, ShortcutKeys, ShortcutList } from "@/registry/components/shortcut-recorder/shortcut-recorder";
 import { MultiSelect } from "@/registry/components/multi-select/multi-select";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
@@ -527,8 +528,55 @@ function CpScene({ open, value, swatches }) {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs, mentioninput: MentionInputs, colorpicker: ColorPickers };
+const SR_KEYS = { shift: { key: "Shift", code: "ShiftLeft" }, meta: { key: "Meta", code: "MetaLeft" }, k: { key: "k", code: "KeyK" }, w: { key: "w", code: "KeyW" } };
+/** Presses keys on the recorder like a keyboard: "meta+shift+k" holds ⌘ and ⇧ and presses K. */
+function srPress(target, chord) {
+  const parts = chord.split("+");
+  const mods = { metaKey: parts.includes("meta"), shiftKey: parts.includes("shift"), altKey: parts.includes("alt"), ctrlKey: parts.includes("ctrl") };
+  const key = SR_KEYS[parts[parts.length - 1]];
+  target.dispatchEvent(new KeyboardEvent("keydown", { ...key, ...mods, bubbles: true, cancelable: true }));
+}
+const SR_LIST = [
+  { label: "General", items: [{ label: "Command menu", shortcut: "mod+k" }, { label: "Search", shortcut: "mod+f" }, { label: "Settings", shortcut: "mod+," }] },
+  { label: "Editing", items: [{ label: "Paste as plain text", shortcut: "mod+shift+v" }, { label: "Duplicate line", shortcut: "alt+shift+down" }, { label: "Toggle sidebar", shortcut: "mod+b" }] },
+];
+function ShortcutRecorders() {
+  return <div className="page" style={{ gap: 20, alignItems: "stretch", width: 320 }}>
+    <ShortcutRecorder label="Command menu" platform="mac" defaultValue="mod+k" />
+    <ShortcutRecorder label="Quick search" platform="mac" description="Works anywhere in the app" />
+    <div style={{ display: "flex", gap: 12, alignItems: "center" }}><ShortcutKeys shortcut="mod+shift+p" platform="mac" /><ShortcutKeys shortcut="ctrl+alt+delete" platform="other" size="sm" /></div>
+  </div>;
+}
+function SrScene({ value, record, pre, keys, defaultValue }) {
+  const ref = useRefMs(null);
+  const btn = () => ref.current?.querySelector("button[aria-pressed]");
+  useEffectMs(() => { if (record) { btn()?.focus(); btn()?.click(); } if (pre) setTimeout(() => srPress(btn(), pre), 60); }, []);
+  useEffectMs(() => { if (keys) srPress(btn(), keys); }, [keys]);
+  return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}>
+    {value !== undefined ? <ShortcutRecorder label="Command menu" platform="mac" value={value} onValueChange={() => {}} />
+      : <ShortcutRecorder label="Command menu" platform="mac" defaultValue={defaultValue ?? null} />}
+  </div></div>;
+}
+function SlScene({ hold, query }) {
+  const ref = useRefMs(null);
+  useEffectMs(() => { if (hold) window.dispatchEvent(new KeyboardEvent("keydown", { key: "Meta", code: "MetaLeft", metaKey: true })); }, [hold]);
+  useEffectMs(() => { if (query) { ref.current?.querySelector("input")?.focus(); document.execCommand("insertText", false, query); } }, [query]);
+  return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 320 }}>
+    <ShortcutList groups={SR_LIST} platform="mac" />
+  </div></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs, mentioninput: MentionInputs, colorpicker: ColorPickers, shortcutrecorder: ShortcutRecorders, shortcutlist: () => <div className="page"><SlScene /></div> };
 export const scenes = {
+  "sr-record": () => <SrScene />,
+  "sr-chord": ({ changed }) => <SrScene record keys={changed ? "meta+shift" : null} />,
+  "sr-commit": ({ changed }) => <SrScene record pre="meta+shift" keys={changed ? "meta+shift+k" : null} />,
+  "sr-conflict": ({ changed }) => <SrScene record defaultValue="mod+k" keys={changed ? "meta+w" : null} />,
+  "sr-nudge": ({ changed }) => <SrScene record keys={changed ? "k" : null} />,
+  "sr-clear": () => <SrScene defaultValue="mod+shift+k" />,
+  "sr-change": ({ changed }) => <SrScene value={changed ? "mod+shift+k" : "mod+k"} />,
+  "sl-hold": ({ changed }) => <SlScene hold={changed} />,
+  "sl-search": ({ changed }) => <SlScene query={changed ? "pa" : null} />,
   "cp-open": () => <CpScene />,
   "cp-area": () => <CpScene open swatches />,
   "cp-hue": () => <CpScene open swatches />,

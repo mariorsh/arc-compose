@@ -202,3 +202,14 @@ scene cp-hue 400 500 press 100 261
 scene cp-format 400 500 press 67 332
 scene cp-swatch 400 500 press 53 424
 scene cp-grade 400 500
+page shortcutrecorder 380 300
+page shortcutlist 380 420
+scene sr-record 370 150 press 100 74
+scene sr-chord 370 150
+scene sr-commit 370 150
+scene sr-conflict 370 150
+scene sr-nudge 370 150
+scene sr-clear 370 150 press 323 74
+scene sr-change 370 150
+scene sl-hold 370 420
+scene sl-search 370 420
