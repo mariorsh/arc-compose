@@ -25,7 +25,7 @@ import java.io.File
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
-class AndroidShotsTest(private val name: String, private val kind: String, private val w: Int, private val h: Int, private val pressX: Float, private val pressY: Float, private val dark: Boolean) {
+class AndroidShotsTest(private val name: String, private val kind: String, private val w: Int, private val h: Int, private val pressX: Float, private val pressY: Float, private val dark: Boolean, private val dragDx: Float) {
     /** Press point in dp, or null for a `changed` scene (floats, since the runner cannot pass an inline class). */
     private val press: Offset? = if (pressX < 0f) null else Offset(pressX, pressY)
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
@@ -58,6 +58,7 @@ class AndroidShotsTest(private val name: String, private val kind: String, priva
         if (press != null) rule.onRoot().performTouchInput { down(Offset(press.x * density, press.y * density)) }
         else changed.value = true
         val images = mutableListOf<Bitmap>()
+        if (press != null && dragDx != 0f) { dragFrames(images); return strip(images) }
         var t = 0L
         var released = false
         for (f in frames) {
@@ -71,6 +72,23 @@ class AndroidShotsTest(private val name: String, private val kind: String, priva
             else if (f > t) { rule.mainClock.advanceTimeBy(f - t, ignoreFrameDuration = true); t = f.toLong() }
             images += crop(capture())
         }
+        strip(images)
+    }
+
+    /** A drag presses at t = 0, moves in 8ms steps to dx by 160ms, and releases at 240ms. */
+    private fun dragFrames(images: MutableList<Bitmap>) {
+        val p = press!!
+        var ms = 0
+        while (ms <= frames.last()) {
+            if (ms in 8..160) rule.onRoot().performTouchInput { moveTo(Offset((p.x + dragDx * ms / 160f) * density, p.y * density)) }
+            if (ms == 240) rule.onRoot().performTouchInput { up() }
+            if (ms == 0) rule.mainClock.advanceTimeByFrame() else rule.mainClock.advanceTimeBy(8, ignoreFrameDuration = true)
+            if (ms in frames) images += crop(capture())
+            ms += 8
+        }
+    }
+
+    private fun strip(images: List<Bitmap>) {
         val strip = Bitmap.createBitmap(images[0].width, images.sumOf { it.height } + 2 * (images.size - 1), Bitmap.Config.ARGB_8888)
         val c = Canvas(strip)
         c.drawColor(if (dark) android.graphics.Color.rgb(60, 60, 60) else android.graphics.Color.rgb(220, 220, 220))
@@ -108,10 +126,12 @@ class AndroidShotsTest(private val name: String, private val kind: String, priva
                 val p = line.split(Regex("\\s+"))
                 // Hover and right-click scenes have no touch equivalent; on Android they are skipped (a long press opens tooltips there).
                 if (p.getOrNull(4) == "hover" || p.getOrNull(4) == "context") return@flatMap emptyList()
-                val px = if (p.size >= 7 && p[4] == "press") p[5].toFloat() else -1f
-                val py = if (p.size >= 7 && p[4] == "press") p[6].toFloat() else -1f
+                val pressLike = p.size >= 7 && (p[4] == "press" || p[4] == "drag")
+                val px = if (pressLike) p[5].toFloat() else -1f
+                val py = if (pressLike) p[6].toFloat() else -1f
+                val dx = if (p.getOrNull(4) == "drag") p[7].toFloat() else 0f
                 if (!only.containsMatchIn(p[1])) emptyList()
-                else listOf(false, true).map { dark -> arrayOf<Any?>(p[1], p[0], p[2].toInt(), p[3].toInt(), px, py, dark) }
+                else listOf(false, true).map { dark -> arrayOf<Any?>(p[1], p[0], p[2].toInt(), p[3].toInt(), px, py, dark, dx) }
             }
         }
     }

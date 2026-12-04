@@ -18,12 +18,13 @@ private const val SCALE = 2f
 private val FRAMES_MS = listOf(0, 40, 80, 120, 160, 200, 240, 320, 400, 560)
 
 /** One line of scenes.txt. */
-class SceneSpec(val kind: String, val name: String, val width: Int, val height: Int, val press: Offset?, val hover: Offset? = null, val context: Offset? = null)
+class SceneSpec(val kind: String, val name: String, val width: Int, val height: Int, val press: Offset?, val hover: Offset? = null, val context: Offset? = null, val drag: Offset? = null, val dragDx: Float = 0f)
 
 fun readScenes(file: File): List<SceneSpec> = file.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.map { line ->
     val p = line.split(Regex("\\s+"))
     val at = if (p.size >= 7) Offset(p[5].toFloat(), p[6].toFloat()) else null
-    SceneSpec(p[0], p[1], p[2].toInt(), p[3].toInt(), if (p.getOrNull(4) == "press") at else null, if (p.getOrNull(4) == "hover") at else null, if (p.getOrNull(4) == "context") at else null)
+    SceneSpec(p[0], p[1], p[2].toInt(), p[3].toInt(), if (p.getOrNull(4) == "press") at else null, if (p.getOrNull(4) == "hover") at else null, if (p.getOrNull(4) == "context") at else null,
+        if (p.getOrNull(4) == "drag") at else null, p.getOrNull(7)?.toFloat() ?: 0f)
 }
 
 /** Headless desktop renders of every page and scene in scenes.txt. Args: <out dir> <scenes.txt> [name filter regex]. */
@@ -61,7 +62,8 @@ private fun filmstrip(file: File, spec: SceneSpec, dark: Boolean, s: ReferenceSc
     val scene = scene(spec.width, spec.height) { ArcTheme(dark = dark, reducedMotion = false) { ReferenceScenes.Stage(s, changed.value) } }
     val base = 1_000_000_000L
     var t = 0L
-    val px = spec.press?.let { Offset(it.x * SCALE, it.y * SCALE) }
+    val px = (spec.press ?: spec.drag)?.let { Offset(it.x * SCALE, it.y * SCALE) }
+    val drag = spec.drag != null
     // Like the web capture, the pointer arrives 300ms before the press, so hover states have settled.
     val approach = base - 300_000_000L
     while (t <= base) {
@@ -88,7 +90,13 @@ private fun filmstrip(file: File, spec: SceneSpec, dark: Boolean, s: ReferenceSc
     val frames = mutableListOf<Image>()
     var ms = 0
     while (ms <= FRAMES_MS.last()) {
-        if (px != null && !released && ms >= 160) {
+        // A drag moves in 8ms steps to dx by 160ms and releases at 240ms.
+        if (drag && px != null && ms in 8..160) scene.sendPointerEvent(PointerEventType.Move, px + Offset(spec.dragDx * SCALE * ms / 160f, 0f), timeMillis = base / 1_000_000 + ms)
+        if (drag && px != null && !released && ms >= 240) {
+            scene.sendPointerEvent(PointerEventType.Release, px + Offset(spec.dragDx * SCALE, 0f), timeMillis = base / 1_000_000 + ms)
+            released = true
+        }
+        if (!drag && px != null && !released && ms >= 160) {
             scene.sendPointerEvent(PointerEventType.Release, px, timeMillis = base / 1_000_000 + ms)
             released = true
         }

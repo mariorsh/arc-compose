@@ -26,6 +26,8 @@ import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
 import arc.compose.components.ArcMultiSelect
 import arc.compose.components.ArcPhoneInput
+import arc.compose.components.ArcScrubInput
+import arc.compose.components.ArcScrubInputSize
 import arc.compose.components.ArcMoneyInput
 import arc.compose.components.ArcCombobox
 import arc.compose.components.ArcComboboxOption
@@ -643,6 +645,31 @@ fun PhoneInputPage() {
 }
 
 @Composable
+fun ScrubInputPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(280.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ArcScrubInput("W", defaultValue = 320.0, unit = "px", min = 0.0, max = 1200.0, resetValue = 320.0)
+            ArcScrubInput("Opacity", defaultValue = 64.0, unit = "%", min = 0.0, max = 100.0)
+            ArcScrubInput("Rotate", defaultValue = 45.0, unit = "°", min = 0.0, max = 360.0, wrap = true)
+            ArcScrubInput("X", defaultValue = 24.0, units = listOf("px", "%"), size = ArcScrubInputSize.Sm)
+            ArcScrubInput("Y", defaultValue = 12.0, unit = "px", disabled = true)
+        }
+    }
+}
+
+@Composable
+private fun SiScene(value: Double? = null, defaultValue: Double = 64.0, units: List<String>? = null) {
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) {
+        val m = Modifier.width(280.dp)
+        when {
+            units != null -> ArcScrubInput("X", m, defaultValue = 24.0, units = units)
+            value != null -> ArcScrubInput("Opacity", m, value = value, unit = "%", min = 0.0, max = 100.0)
+            else -> ArcScrubInput("Opacity", m, defaultValue = defaultValue, unit = "%", min = 0.0, max = 100.0)
+        }
+    }
+}
+
+@Composable
 private fun PiScene(open: Boolean = false, value: String? = null) {
     androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) {
         if (value != null) ArcPhoneInput("Phone", Modifier.width(360.dp), value = value)
@@ -651,6 +678,10 @@ private fun PiScene(open: Boolean = false, value: String? = null) {
 }
 
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "si-drag" to ReferenceScenes.Scene(alignTop = true) { SiScene() },
+    "si-strain" to ReferenceScenes.Scene(alignTop = true) { SiScene(defaultValue = 90.0) },
+    "si-change" to ReferenceScenes.Scene(alignTop = true) { changed -> SiScene(value = if (changed) 80.0 else 20.0) },
+    "si-unit" to ReferenceScenes.Scene(alignTop = true) { SiScene(units = listOf("px", "%")) },
     "pi-open" to ReferenceScenes.Scene(alignTop = true) { PiScene() },
     "pi-pick" to ReferenceScenes.Scene(alignTop = true) { PiScene(open = true) },
     "pi-type" to ReferenceScenes.Scene(alignTop = true) { changed -> PiScene(value = if (changed) "+1415555" else "+1415") },

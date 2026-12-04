@@ -37,6 +37,7 @@ import { TagInput } from "@/registry/components/tag-input/tag-input";
 import { Combobox } from "@/registry/components/combobox/combobox";
 import { MoneyInput } from "@/registry/components/money-input/money-input";
 import { PhoneInput } from "@/registry/components/phone-input/phone-input";
+import { ScrubInput } from "@/registry/components/scrub-input/scrub-input";
 import { MultiSelect } from "@/registry/components/multi-select/multi-select";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
@@ -453,8 +454,29 @@ function PiScene({ open, value }) {
   return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 360 }}>{value !== undefined ? <PhoneInput label="Phone" value={value} /> : <PhoneInput label="Phone" defaultValue="+14155550132" />}</div></div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs };
+function ScrubInputs() {
+  return <div className="page" style={{ gap: 12, width: 328 }}>
+    <ScrubInput label="W" defaultValue={320} unit="px" min={0} max={1200} resetValue={320} />
+    <ScrubInput label="Opacity" defaultValue={64} unit="%" min={0} max={100} />
+    <ScrubInput label="Rotate" defaultValue={45} unit="°" min={0} max={360} wrap />
+    <ScrubInput label="X" defaultValue={24} units={["px", "%"]} size="sm" />
+    <ScrubInput label="Y" defaultValue={12} unit="px" disabled />
+  </div>;
+}
+function SiScene({ value, defaultValue = 64, units }) {
+  return <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 280 }}>
+    {units ? <ScrubInput label="X" defaultValue={24} units={units} pointerLock={false} />
+      : value !== undefined ? <ScrubInput label="Opacity" value={value} unit="%" min={0} max={100} pointerLock={false} />
+      : <ScrubInput label="Opacity" defaultValue={defaultValue} unit="%" min={0} max={100} pointerLock={false} />}
+  </div></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs };
 export const scenes = {
+  "si-drag": () => <SiScene />,
+  "si-strain": () => <SiScene defaultValue={90} />,
+  "si-change": ({ changed }) => <SiScene value={changed ? 80 : 20} />,
+  "si-unit": () => <SiScene units={["px", "%"]} />,
   "pi-open": () => <PiScene />,
   "pi-pick": () => <PiScene open />,
   "pi-type": ({ changed }) => <PiScene value={changed ? "+1415555" : "+1415"} />,

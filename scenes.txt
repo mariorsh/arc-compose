@@ -184,3 +184,8 @@ scene pi-pick 520 480 press 150 170
 scene pi-type 520 160
 scene pi-valid 520 160
 scene pi-country 520 160
+page scrubinput 380 300
+scene si-drag 340 110 drag 40 42 60
+scene si-strain 340 110 drag 40 42 80
+scene si-change 340 110
+scene si-unit 340 110 press 282 42

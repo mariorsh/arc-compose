@@ -11,7 +11,7 @@ const filter = new RegExp(process.argv[4] ?? ".");
 mkdirSync(out, { recursive: true });
 const FRAMES = [0, 40, 80, 120, 160, 200, 240, 320, 400, 560];
 const entries = readFileSync(new URL("../scenes.txt", import.meta.url), "utf8").split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"))
-  .map(l => { const [kind, name, w, h, action, px, py] = l.split(/\s+/); return { kind, name, w: +w, h: +h, press: action === "press" ? [+px, +py] : null, hover: action === "hover" ? [+px, +py] : null, context: action === "context" ? [+px, +py] : null }; })
+  .map(l => { const [kind, name, w, h, action, px, py, dx] = l.split(/\s+/); return { kind, name, w: +w, h: +h, press: action === "press" ? [+px, +py] : null, hover: action === "hover" ? [+px, +py] : null, context: action === "context" ? [+px, +py] : null, drag: action === "drag" ? [+px, +py, +dx] : null }; })
   .filter(e => filter.test(e.name));
 
 const browser = await chromium.launch();
@@ -38,13 +38,21 @@ for (const theme of ["light", "dark"]) {
     });
     await cdp.send("Emulation.setVirtualTimePolicy", { policy: "pause" });
     await advance(100);
-    if (e.press) { await p.mouse.move(...e.press); await advance(300); await p.mouse.down(); }
+    // A drag presses at t = 0, moves in 8ms steps to dx by 160ms, and releases at 240ms.
+    const events = [];
+    if (e.drag) {
+      for (let ms = 8; ms <= 160; ms += 8) events.push([ms, () => p.mouse.move(e.drag[0] + e.drag[2] * ms / 160, e.drag[1])]);
+      events.push([240, () => p.mouse.up()]);
+    }
+    if (e.drag) { await p.mouse.move(e.drag[0], e.drag[1]); await advance(300); await p.mouse.down(); }
+    else if (e.press) { await p.mouse.move(...e.press); await advance(300); await p.mouse.down(); }
     else if (e.hover) { await p.mouse.move(e.hover[0], e.hover[1], { steps: 2 }); }
     else if (e.context) { await p.mouse.move(...e.context); await p.mouse.down({ button: "right" }); await p.mouse.up({ button: "right" }); }
     else await p.evaluate(() => window.__change());
     let t = 0, released = false, prevF = 0;
     for (const f of FRAMES) {
       if (e.press && !released && f >= 160) { await advance(160 - t); t = 160; await p.mouse.up(); released = true; }
+      while (events.length && events[0][0] <= f) { const [at, run] = events.shift(); if (at > t) { await advance(at - t); t = at; } await run(); }
       if (f > t) { await advance(f - t); t = f; }
       // A paused virtual clock can leave a screenshot waiting for a frame; nudging it by 1ms lets the frame through.
       for (let attempt = 0; ; attempt++) {
