@@ -213,3 +213,12 @@ scene sr-clear 370 150 press 323 74
 scene sr-change 370 150
 scene sl-hold 370 420
 scene sl-search 370 420
+page inlineedit 420 240
+scene ie-edit 420 160 press 60 42
+scene ie-type 420 160
+scene ie-save 420 160 press 264 42
+scene ie-fail 420 160 press 264 42
+scene ie-invalid 420 160 press 145 42
+scene ie-cancel 420 160
+scene ie-multi 420 200
+scene ie-value 420 160

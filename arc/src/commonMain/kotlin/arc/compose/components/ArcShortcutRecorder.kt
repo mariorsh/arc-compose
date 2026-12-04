@@ -111,7 +111,7 @@ import arc.compose.theme.ArcSpace
 import arc.compose.theme.ArcText
 import arc.compose.theme.ArcTextSize
 import arc.compose.theme.ArcTheme
-import kotlinx.coroutines.delay
+import arc.compose.motion.frameDelay
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.max
@@ -457,7 +457,7 @@ fun ArcShortcutRecorder(
         ctl.onKeyUp = { keyUp(it) }
     }
 
-    LaunchedEffect(settled) { if (settled > 0) { delay(700); settled = 0 } }
+    LaunchedEffect(settled) { if (settled > 0) { frameDelay(700); settled = 0 } }
 
     val shown = pending?.shortcut ?: current
     val tokens = when {

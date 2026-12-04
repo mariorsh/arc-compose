@@ -40,6 +40,7 @@ import { PhoneInput } from "@/registry/components/phone-input/phone-input";
 import { ScrubInput } from "@/registry/components/scrub-input/scrub-input";
 import { MentionInput } from "@/registry/components/mention-input/mention-input";
 import { ColorPicker } from "@/registry/components/color-picker/color-picker";
+import { InlineEdit } from "@/registry/components/inline-edit/inline-edit";
 import { ShortcutRecorder, ShortcutKeys, ShortcutList } from "@/registry/components/shortcut-recorder/shortcut-recorder";
 import { MultiSelect } from "@/registry/components/multi-select/multi-select";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
@@ -566,8 +567,47 @@ function SlScene({ hold, query }) {
   </div></div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs, mentioninput: MentionInputs, colorpicker: ColorPickers, shortcutrecorder: ShortcutRecorders, shortcutlist: () => <div className="page"><SlScene /></div> };
+const ieWait = (ms, fail) => () => new Promise((resolve, reject) => setTimeout(() => (fail ? reject(new Error("offline")) : resolve()), ms));
+const ieValidate = text => text ? null : "Name can’t be empty";
+function InlineEdits() {
+  return <div className="page" style={{ gap: 16, width: 380 }}>
+    <InlineEdit label="Project name" value="Northwind launch" onSave={() => {}} validate={ieValidate} />
+    <InlineEdit label="Description" variant="body" multiline value="A quieter onboarding for teams moving over from spreadsheets." onSave={() => {}} />
+    <InlineEdit label="Owner" variant="body" value="" placeholder="Add an owner" onSave={() => {}} />
+  </div>;
+}
+/** Opens the editor like a keyboard does, then puts the caret at the end and types or replaces the draft. */
+function IeScene({ edit, draft, typed, escape, fail, multiline, value = "Northwind launch" }) {
+  const ref = useRefMs(null);
+  useEffectMs(() => {
+    if (!edit) return;
+    ref.current?.querySelector("button")?.click();
+    setTimeout(() => {
+      const field = ref.current?.querySelector("input, textarea");
+      if (!field) return;
+      if (draft !== undefined) { field.select(); if (draft) document.execCommand("insertText", false, draft); else document.execCommand("delete"); }
+      field.setSelectionRange(field.value.length, field.value.length);
+    }, 30);
+  }, []);
+  useEffectMs(() => { if (typed) document.execCommand("insertText", false, typed); }, [typed]);
+  useEffectMs(() => { if (escape) ref.current?.querySelector("input, textarea")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); }, [escape]);
+  return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 360 }}>
+    {multiline ? <InlineEdit label="Description" variant="body" multiline value={value} onSave={ieWait(200, fail)} />
+      : <InlineEdit label="Project name" value={value} onSave={ieWait(200, fail)} validate={ieValidate} />}
+  </div></div>;
+}
+const IE_BODY = "A quieter onboarding for teams moving over.";
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs, mentioninput: MentionInputs, colorpicker: ColorPickers, shortcutrecorder: ShortcutRecorders, inlineedit: InlineEdits, shortcutlist: () => <div className="page"><SlScene /></div> };
 export const scenes = {
+  "ie-edit": () => <IeScene />,
+  "ie-type": ({ changed }) => <IeScene edit typed={changed ? " beta" : null} />,
+  "ie-save": () => <IeScene edit draft="Northwind relaunch" />,
+  "ie-fail": () => <IeScene edit draft="Northwind relaunch" fail />,
+  "ie-invalid": () => <IeScene edit draft="" />,
+  "ie-cancel": ({ changed }) => <IeScene edit draft="Northwind relaunch" escape={changed} />,
+  "ie-multi": ({ changed }) => <IeScene edit multiline value={IE_BODY} typed={changed ? " Imports keep their history." : null} />,
+  "ie-value": ({ changed }) => <IeScene value={changed ? "Northwind relaunch" : "Northwind launch"} />,
   "sr-record": () => <SrScene />,
   "sr-chord": ({ changed }) => <SrScene record keys={changed ? "meta+shift" : null} />,
   "sr-commit": ({ changed }) => <SrScene record pre="meta+shift" keys={changed ? "meta+shift+k" : null} />,

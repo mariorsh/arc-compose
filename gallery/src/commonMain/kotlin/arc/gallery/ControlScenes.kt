@@ -23,6 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import arc.compose.components.ArcShortcutRecorder
+import arc.compose.components.ArcInlineEdit
+import arc.compose.components.ArcInlineEditController
+import arc.compose.components.ArcInlineEditVariant
 import arc.compose.components.ArcShortcutRecorderController
 import arc.compose.components.ArcShortcutKeys
 import arc.compose.components.ArcShortcutList
@@ -803,7 +806,7 @@ private fun SrScene(record: Boolean = false, pre: String? = null, keys: String? 
     val ctl = remember { ArcShortcutRecorderController() }
     LaunchedEffect(Unit) {
         if (record) ctl.startRecording()
-        if (pre != null) { kotlinx.coroutines.delay(60); ctl.keyDown(srStroke(pre)) }
+        if (pre != null) { arc.compose.motion.frameDelay(60); ctl.keyDown(srStroke(pre)) }
     }
     // Keys land right after the frame that shows the change, as the web scene's effect dispatches them.
     val sent = remember { arrayOf<String?>(null) }
@@ -822,7 +825,50 @@ private fun SlScene(hold: Boolean = false, query: String? = null) {
     }
 }
 
+private val ieValidate: (String) -> String? = { if (it.isEmpty()) "Name can’t be empty" else null }
+private fun ieWait(fail: Boolean): suspend (String) -> Unit = { arc.compose.motion.frameDelay(200); if (fail) error("offline") }
+private const val IE_BODY = "A quieter onboarding for teams moving over."
+
+@Composable
+fun InlineEditPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(332.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ArcInlineEdit("Northwind launch", {}, "Project name", validate = ieValidate)
+            ArcInlineEdit("A quieter onboarding for teams moving over from spreadsheets.", {}, "Description", variant = ArcInlineEditVariant.Body, multiline = true)
+            ArcInlineEdit("", {}, "Owner", variant = ArcInlineEditVariant.Body, placeholder = "Add an owner")
+        }
+    }
+}
+
+@Composable
+private fun IeScene(edit: Boolean = false, draft: String? = null, typed: String? = null, escape: Boolean = false, fail: Boolean = false, multiline: Boolean = false, value: String = "Northwind launch") {
+    val ctl = remember { ArcInlineEditController() }
+    LaunchedEffect(Unit) {
+        if (!edit) return@LaunchedEffect
+        ctl.startEditing()
+        arc.compose.motion.frameDelay(30)
+        if (draft != null) ctl.setDraft(draft)
+    }
+    val sent = remember { arrayOf<Any?>(null, null) }
+    androidx.compose.runtime.SideEffect {
+        if (typed != null && sent[0] != typed) { sent[0] = typed; ctl.type(typed) }
+        if (escape && sent[1] != true) { sent[1] = true; ctl.cancel() }
+    }
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp).width(360.dp)) {
+        if (multiline) ArcInlineEdit(value, ieWait(fail), "Description", variant = ArcInlineEditVariant.Body, multiline = true, controller = ctl)
+        else ArcInlineEdit(value, ieWait(fail), "Project name", validate = ieValidate, controller = ctl)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "ie-edit" to ReferenceScenes.Scene(alignTop = true) { IeScene() },
+    "ie-type" to ReferenceScenes.Scene(alignTop = true) { changed -> IeScene(edit = true, typed = if (changed) " beta" else null) },
+    "ie-save" to ReferenceScenes.Scene(alignTop = true) { IeScene(edit = true, draft = "Northwind relaunch") },
+    "ie-fail" to ReferenceScenes.Scene(alignTop = true) { IeScene(edit = true, draft = "Northwind relaunch", fail = true) },
+    "ie-invalid" to ReferenceScenes.Scene(alignTop = true) { IeScene(edit = true, draft = "") },
+    "ie-cancel" to ReferenceScenes.Scene(alignTop = true) { changed -> IeScene(edit = true, draft = "Northwind relaunch", escape = changed) },
+    "ie-multi" to ReferenceScenes.Scene(alignTop = true) { changed -> IeScene(edit = true, multiline = true, value = IE_BODY, typed = if (changed) " Imports keep their history." else null) },
+    "ie-value" to ReferenceScenes.Scene(alignTop = true) { changed -> IeScene(value = if (changed) "Northwind relaunch" else "Northwind launch") },
     "sr-record" to ReferenceScenes.Scene(alignTop = true) { SrScene() },
     "sr-chord" to ReferenceScenes.Scene(alignTop = true) { changed -> SrScene(record = true, keys = if (changed) "meta+shift" else null) },
     "sr-commit" to ReferenceScenes.Scene(alignTop = true) { changed -> SrScene(record = true, pre = "meta+shift", keys = if (changed) "meta+shift+k" else null) },
