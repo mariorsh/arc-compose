@@ -61,6 +61,7 @@ object ReferenceScenes {
         "buttongroup" to { ButtonGroupPage() },
         "confirm" to { ConfirmPage() },
         "morphselect" to { MorphSelectPage() },
+        "expandingsearch" to { ExpandingSearchPage() },
     )
 
     /** `alignTop` scenes sit at the top of the frame and fill its width, like the web demos that wrap them in a full-width box. */

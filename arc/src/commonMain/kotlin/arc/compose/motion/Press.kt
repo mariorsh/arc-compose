@@ -27,6 +27,8 @@ fun rememberPressScale(source: InteractionSource, spec: PressSpec, enabled: Bool
     val reduced = LocalArcReducedMotion.current
     val scale = remember { Animatable(1f) }
     LaunchedEffect(source, enabled, reduced) {
+        // Turning off mid-press (say, a trigger that becomes something else on click) still lets go.
+        if ((!enabled || reduced) && scale.value != 1f) launch { if (reduced) scale.snapTo(1f) else scale.animateTo(1f, spec.release) }
         source.interactions.collect {
             if (!enabled || reduced) return@collect
             when (it) {

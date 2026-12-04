@@ -24,6 +24,9 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcExpandingSearch
+import arc.compose.components.ArcExpandingSearchItem
+import arc.compose.components.ArcExpandingSearchAnchor
 import arc.compose.components.ArcMorphSelect
 import arc.compose.components.ArcMorphSelectOption
 import arc.compose.components.ArcMorphSelectGroup
@@ -331,7 +334,39 @@ fun MorphSelectPage() {
     }
 }
 
+private val esItems = listOf(
+    ArcExpandingSearchItem("design", "Design review", "Doc · Edited 2h ago", "Docs", ArcIcon.FileText),
+    ArcExpandingSearchItem("deploy", "Deploy checklist", "Doc · Mara", "Docs", ArcIcon.FileText),
+    ArcExpandingSearchItem("roadmap", "Roadmap 2026", "Doc", "Docs", ArcIcon.FileText),
+    ArcExpandingSearchItem("dev", "Developer portal", "Project · 12 members", "Projects", ArcIcon.Folder),
+    ArcExpandingSearchItem("desk", "Help desk", "Project", "Projects", ArcIcon.Folder),
+    ArcExpandingSearchItem("redesign", "Website redesign", "Project · 5 members", "Projects", ArcIcon.Folder),
+    ArcExpandingSearchItem("dana", "Dana Reyes", "Person · Design", "People", ArcIcon.Users),
+    ArcExpandingSearchItem("devon", "Devon Hale", "Person · Engineering", "People", ArcIcon.Users),
+)
+private val esRecent = listOf(esItems[0], esItems[3], esItems[6])
+
+@Composable
+private fun EsOpen(query: String) = ArcExpandingSearch("Search projects and docs", esItems, suggestions = esRecent, query = query, defaultExpanded = true)
+
+@Composable
+private fun EsLane(content: @Composable () -> Unit) = androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(24.dp)) { content() }
+
+@Composable
+fun ExpandingSearchPage() {
+    Column(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        ArcExpandingSearch("Search projects and docs", esItems, suggestions = esRecent)
+        ArcExpandingSearch("Search people", esItems, anchor = ArcExpandingSearchAnchor.Start)
+        EsOpen("desk")
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "es-open" to ReferenceScenes.Scene(alignTop = true) { EsLane { ArcExpandingSearch("Search projects and docs", esItems, suggestions = esRecent) } },
+    "es-type" to ReferenceScenes.Scene(alignTop = true) { changed -> EsLane { EsOpen(if (changed) "d" else "") } },
+    "es-refine" to ReferenceScenes.Scene(alignTop = true) { changed -> EsLane { EsOpen(if (changed) "de" else "d") } },
+    "es-empty" to ReferenceScenes.Scene(alignTop = true) { changed -> EsLane { EsOpen(if (changed) "dez" else "de") } },
+    "es-choose" to ReferenceScenes.Scene(alignTop = true) { EsLane { EsOpen("") } },
     "ms-open" to ReferenceScenes.Scene(alignTop = true) { MsTop { ArcMorphSelect("Timezone", msTz, defaultValue = "lisbon") } },
     "ms-close" to ReferenceScenes.Scene(alignTop = true) { MsTop { ArcMorphSelect("Timezone", msTz, defaultValue = "lisbon", defaultOpen = true) } },
     "ms-pick" to ReferenceScenes.Scene(alignTop = true) { MsTop { ArcMorphSelect("Status", msStatus, defaultValue = "todo", defaultOpen = true) } },

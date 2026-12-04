@@ -21,6 +21,8 @@ import { ConfirmMorph } from "@/registry/components/confirm-morph/confirm-morph"
 import { MorphSelect } from "@/registry/components/morph-select/morph-select";
 import { CircleDashed as CircleDashedIcon, CircleDot as CircleDotIcon, CircleCheck as CircleCheckIcon, CircleX as CircleXIcon, Clock as ClockIcon } from "lucide-react";
 import { useEffect as useEffectMs, useRef as useRefMs } from "react";
+import { ExpandingSearch } from "@/registry/components/expanding-search/expanding-search";
+import { FileText as FileTextIcon, Folder as FolderIcon, Users as UsersIcon } from "lucide-react";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -221,8 +223,46 @@ function MorphSelects() {
   </div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects };
+const esI = C => <C size={16} strokeWidth={1.75} />;
+const esItems = [
+  { id: "design", title: "Design review", meta: "Doc · Edited 2h ago", group: "Docs", icon: esI(FileTextIcon) },
+  { id: "deploy", title: "Deploy checklist", meta: "Doc · Mara", group: "Docs", icon: esI(FileTextIcon) },
+  { id: "roadmap", title: "Roadmap 2026", meta: "Doc", group: "Docs", icon: esI(FileTextIcon) },
+  { id: "dev", title: "Developer portal", meta: "Project · 12 members", group: "Projects", icon: esI(FolderIcon) },
+  { id: "desk", title: "Help desk", meta: "Project", group: "Projects", icon: esI(FolderIcon) },
+  { id: "redesign", title: "Website redesign", meta: "Project · 5 members", group: "Projects", icon: esI(FolderIcon) },
+  { id: "dana", title: "Dana Reyes", meta: "Person · Design", group: "People", icon: esI(UsersIcon) },
+  { id: "devon", title: "Devon Hale", meta: "Person · Engineering", group: "People", icon: esI(UsersIcon) },
+];
+const esRecent = [esItems[0], esItems[3], esItems[6]];
+/** Opens the search on mount, then types `query` into it the way a person would. */
+function EsOpen({ query = "", ...props }) {
+  const ref = useRefMs(null);
+  useEffectMs(() => { ref.current?.querySelector("button")?.click(); }, []);
+  useEffectMs(() => {
+    const input = ref.current?.querySelector("input");
+    if (!input) return;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, query);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }, [query]);
+  return <div ref={ref} style={{ width: "100%" }}><ExpandingSearch label="Search projects and docs" items={esItems} suggestions={esRecent} {...props} /></div>;
+}
+const esLane = { alignSelf: "start", width: "100%", boxSizing: "border-box", padding: 24 };
+function ExpandingSearches() {
+  return <div className="page" style={{ gap: 24, alignItems: "stretch" }}>
+    <ExpandingSearch label="Search projects and docs" items={esItems} suggestions={esRecent} />
+    <ExpandingSearch label="Search people" items={esItems} anchor="start" />
+    <EsOpen query="desk" />
+  </div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches };
 export const scenes = {
+  "es-open": () => <div style={esLane}><ExpandingSearch label="Search projects and docs" items={esItems} suggestions={esRecent} /></div>,
+  "es-type": ({ changed }) => <div style={esLane}><EsOpen query={changed ? "d" : ""} /></div>,
+  "es-refine": ({ changed }) => <div style={esLane}><EsOpen query={changed ? "de" : "d"} /></div>,
+  "es-empty": ({ changed }) => <div style={esLane}><EsOpen query={changed ? "dez" : "de"} /></div>,
+  "es-choose": () => <div style={esLane}><EsOpen /></div>,
   "ms-open": () => <div style={msTop}><MorphSelect label="Timezone" items={msTz} defaultValue="lisbon" /></div>,
   "ms-close": () => <div style={msTop}><MsOpen><MorphSelect label="Timezone" items={msTz} defaultValue="lisbon" /></MsOpen></div>,
   "ms-pick": () => <div style={msTop}><MsOpen><MorphSelect label="Status" items={msStatus} defaultValue="todo" /></MsOpen></div>,

@@ -112,3 +112,9 @@ scene ms-close 420 380 press 80 74
 scene ms-pick 420 380 press 80 234
 scene ms-groups 420 380
 scene ms-search 420 620 press 80 74
+page expandingsearch 520 400
+scene es-open 420 420 press 374 46
+scene es-type 420 560
+scene es-refine 420 560
+scene es-empty 420 560
+scene es-choose 420 420 press 200 184

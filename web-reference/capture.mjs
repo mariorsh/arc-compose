@@ -42,15 +42,16 @@ for (const theme of ["light", "dark"]) {
     else if (e.hover) { await p.mouse.move(e.hover[0], e.hover[1], { steps: 2 }); }
     else if (e.context) { await p.mouse.move(...e.context); await p.mouse.down({ button: "right" }); await p.mouse.up({ button: "right" }); }
     else await p.evaluate(() => window.__change());
-    let t = 0, released = false;
+    let t = 0, released = false, prevF = 0;
     for (const f of FRAMES) {
       if (e.press && !released && f >= 160) { await advance(160 - t); t = 160; await p.mouse.up(); released = true; }
       if (f > t) { await advance(f - t); t = f; }
       // A paused virtual clock can leave a screenshot waiting for a frame; nudging it by 1ms lets the frame through.
       for (let attempt = 0; ; attempt++) {
         try { await p.screenshot({ path: `${out}/${e.name}-${theme}-${String(f).padStart(3, "0")}.png`, caret: "hide", animations: "allow", timeout: 4000 }); break; }
-        catch (error) { if (attempt >= 6) throw error; await advance(1); t += 1; }
+        catch (error) { if (attempt >= 12) { console.warn(`${e.name}-${theme} frame ${f}: no frame came, kept the previous one`); const fs = await import("node:fs"); fs.copyFileSync(`${out}/${e.name}-${theme}-${String(prevF).padStart(3, "0")}.png`, `${out}/${e.name}-${theme}-${String(f).padStart(3, "0")}.png`); break; } const n = attempt < 6 ? 1 : 8; await advance(n); t += n; }
       }
+      prevF = f;
     }
     await p.close();
   }

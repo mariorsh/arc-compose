@@ -89,6 +89,7 @@ import arc.compose.motion.ArcMotion
 import arc.compose.motion.ArcSpring
 import arc.compose.motion.LocalArcReducedMotion
 import arc.compose.motion.MotionFrame
+import arc.compose.motion.SpringValue
 import arc.compose.motion.delayed
 import arc.compose.motion.motionFrame
 import arc.compose.overlay.DismissOnOutsidePress
@@ -164,24 +165,6 @@ private val FLY = ArcSpring.visual(.3f)
 private val OPEN_RADIUS = 22.dp
 private const val TYPEAHEAD_RESET = 600L
 private const val PAGE = 8
-
-/** A motion value: jumps or springs from wherever it is, keeping its velocity across retargets. */
-private class MotionValue(initial: Float) {
-    val state: MutableFloatState = mutableFloatStateOf(initial)
-    var velocity = 0f
-    private var job: Job? = null
-    val value get() = state.floatValue
-    fun jump(to: Float) { job?.cancel(); job = null; state.floatValue = to; velocity = 0f }
-    fun animateTo(scope: CoroutineScope, to: Float, spec: AnimationSpec<Float>) {
-        job?.cancel()
-        val from = state.floatValue
-        val v0 = velocity
-        job = scope.launch {
-            animate(from, to, v0, spec) { value, v -> state.floatValue = value; velocity = v }
-            velocity = 0f
-        }
-    }
-}
 
 private class Sizes {
     var trigger = 0
@@ -391,10 +374,10 @@ fun ArcMorphSelect(
 
     /* The shape: one surface whose width, height and corners spring between the trigger and the open list. */
     val sizes = remember { Sizes() }
-    val anchorW = remember { MotionValue(0f) }
-    val shapeW = remember { MotionValue(0f) }
-    val shapeH = remember { MotionValue(0f) }
-    val radius = remember { MotionValue(0f) }
+    val anchorW = remember { SpringValue(0f) }
+    val shapeW = remember { SpringValue(0f) }
+    val shapeH = remember { SpringValue(0f) }
+    val radius = remember { SpringValue(0f) }
     val listFaceW = remember { mutableIntStateOf(0) }
     val openRadiusPx = with(density) { OPEN_RADIUS.toPx() }
 
@@ -659,8 +642,8 @@ fun ArcMorphSelect(
                 content = { ListFace(); Lid() },
                 modifier = Modifier
                     .onGloballyPositioned { shapeCoords[0] = it }
+                    .boxShadow(lerpShadow(ArcTheme.shadows.resting, ArcTheme.shadows.floating, lift).let { if (disabled) it.scaled(.55f) else it }, shape)
                     .graphicsLayer { alpha = if (disabled) .55f else 1f }
-                    .boxShadow(lerpShadow(ArcTheme.shadows.resting, ArcTheme.shadows.floating, lift), shape)
                     .clip(shape)
                     .background(bg)
                     .hoverable(hover, enabled = !disabled)
