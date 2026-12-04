@@ -41,6 +41,7 @@ import { ScrubInput } from "@/registry/components/scrub-input/scrub-input";
 import { MentionInput } from "@/registry/components/mention-input/mention-input";
 import { ColorPicker } from "@/registry/components/color-picker/color-picker";
 import { PasswordStrength } from "@/registry/components/password-strength/password-strength";
+import { RadioCards } from "@/registry/components/radio-cards/radio-cards";
 import { InlineEdit } from "@/registry/components/inline-edit/inline-edit";
 import { ShortcutRecorder, ShortcutKeys, ShortcutList } from "@/registry/components/shortcut-recorder/shortcut-recorder";
 import { MultiSelect } from "@/registry/components/multi-select/multi-select";
@@ -611,8 +612,37 @@ function PwScene({ value, error, revealed }) {
   </div></div>;
 }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs, mentioninput: MentionInputs, colorpicker: ColorPickers, shortcutrecorder: ShortcutRecorders, inlineedit: InlineEdits, passwordstrength: PasswordStrengths, shortcutlist: () => <div className="page"><SlScene /></div> };
+const RC_PLANS = [
+  { value: "starter", label: "Starter", description: "For side projects and trying things out.", meta: "$0" },
+  { value: "pro", label: "Pro", description: "Unlimited projects and priority support.", meta: "$12" },
+  { value: "team", label: "Team", description: "Shared workspaces with roles.", meta: "$29" },
+  { value: "enterprise", label: "Enterprise", description: "SSO and audit logs.", meta: "Custom", disabled: true, disabledReason: "Contact sales to enable." },
+];
+const RC_SHIPPING = [
+  { value: "standard", label: "Standard", description: "3–5 business days", meta: "Free" },
+  { value: "express", label: "Express", description: "Next business day", meta: "$9" },
+  { value: "pickup", label: "Store pickup", description: "Ready in two hours", meta: "Free", disabled: true, disabledReason: "Not available in your area" },
+];
+function RadioCardsPage() {
+  return <div className="page" style={{ gap: 32, width: 380 }}>
+    <RadioCards options={RC_PLANS} defaultValue="pro" />
+    <RadioCards options={RC_SHIPPING} layout="list" defaultValue="standard" />
+  </div>;
+}
+function RcScene({ list, value, defaultValue }) {
+  return <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}><div style={{ width: 380 }}>
+    {value === undefined ? <RadioCards options={list ? RC_SHIPPING : RC_PLANS} layout={list ? "list" : "grid"} defaultValue={defaultValue} />
+      : <RadioCards options={list ? RC_SHIPPING : RC_PLANS} layout={list ? "list" : "grid"} value={value} onValueChange={() => {}} />}
+  </div></div>;
+}
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers, daterangepicker: DateRangePickers, timepicker: TimePickers, taginput: TagInputs, multiselect: MultiSelects, combobox: Comboboxes, moneyinput: MoneyInputs, phoneinput: PhoneInputs, scrubinput: ScrubInputs, mentioninput: MentionInputs, colorpicker: ColorPickers, shortcutrecorder: ShortcutRecorders, inlineedit: InlineEdits, passwordstrength: PasswordStrengths, radiocards: RadioCardsPage, shortcutlist: () => <div className="page"><SlScene /></div> };
 export const scenes = {
+  "rc-grid": ({ changed }) => <RcScene value={changed ? "team" : "starter"} />,
+  "rc-back": ({ changed }) => <RcScene value={changed ? "pro" : "team"} />,
+  "rc-first": ({ changed }) => <RcScene value={changed ? "pro" : null} />,
+  "rc-list": ({ changed }) => <RcScene list value={changed ? "express" : "standard"} />,
+  "rc-press": () => <RcScene list defaultValue="standard" />,
   "pw-type": ({ changed }) => <PwScene value={changed ? "abcdefgh" : "abc"} />,
   "pw-strong": ({ changed }) => <PwScene value={changed ? "Abcdefgh12!x" : "Abcdefgh"} />,
   "pw-clear": ({ changed }) => <PwScene value={changed ? "" : "Abcdefgh12!x"} />,

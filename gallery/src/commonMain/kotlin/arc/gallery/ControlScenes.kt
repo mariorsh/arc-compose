@@ -24,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import arc.compose.components.ArcShortcutRecorder
 import arc.compose.components.ArcPasswordStrength
+import arc.compose.components.ArcRadioCardOption
+import arc.compose.components.ArcRadioCards
+import arc.compose.components.ArcRadioCardsLayout
 import arc.compose.components.ArcInlineEdit
 import arc.compose.components.ArcInlineEditController
 import arc.compose.components.ArcInlineEditVariant
@@ -879,7 +882,44 @@ private fun PwScene(value: String? = null, error: String? = null, revealed: Bool
     }
 }
 
+private val RC_PLANS = listOf(
+    ArcRadioCardOption("starter", "Starter", "For side projects and trying things out.", "$0"),
+    ArcRadioCardOption("pro", "Pro", "Unlimited projects and priority support.", "$12"),
+    ArcRadioCardOption("team", "Team", "Shared workspaces with roles.", "$29"),
+    ArcRadioCardOption("enterprise", "Enterprise", "SSO and audit logs.", "Custom", disabled = true, disabledReason = "Contact sales to enable."),
+)
+private val RC_SHIPPING = listOf(
+    ArcRadioCardOption("standard", "Standard", "3–5 business days", "Free"),
+    ArcRadioCardOption("express", "Express", "Next business day", "$9"),
+    ArcRadioCardOption("pickup", "Store pickup", "Ready in two hours", "Free", disabled = true, disabledReason = "Not available in your area"),
+)
+
+@Composable
+fun RadioCardsPage() {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).width(332.dp), verticalArrangement = Arrangement.spacedBy(32.dp)) {
+            ArcRadioCards(RC_PLANS, defaultValue = "pro")
+            ArcRadioCards(RC_SHIPPING, layout = ArcRadioCardsLayout.List, defaultValue = "standard")
+        }
+    }
+}
+
+@Composable
+private fun RcScene(list: Boolean = false, value: String? = null, controlled: Boolean = true, defaultValue: String? = null) {
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp).width(380.dp)) {
+        val opts = if (list) RC_SHIPPING else RC_PLANS
+        val layout = if (list) ArcRadioCardsLayout.List else ArcRadioCardsLayout.Grid
+        if (controlled) ArcRadioCards(opts, value = value, controlled = true, layout = layout)
+        else ArcRadioCards(opts, defaultValue = defaultValue, layout = layout)
+    }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "rc-grid" to ReferenceScenes.Scene(alignTop = true) { changed -> RcScene(value = if (changed) "team" else "starter") },
+    "rc-back" to ReferenceScenes.Scene(alignTop = true) { changed -> RcScene(value = if (changed) "pro" else "team") },
+    "rc-first" to ReferenceScenes.Scene(alignTop = true) { changed -> RcScene(value = if (changed) "pro" else null) },
+    "rc-list" to ReferenceScenes.Scene(alignTop = true) { changed -> RcScene(list = true, value = if (changed) "express" else "standard") },
+    "rc-press" to ReferenceScenes.Scene(alignTop = true) { RcScene(list = true, controlled = false, defaultValue = "standard") },
     "pw-type" to ReferenceScenes.Scene(alignTop = true) { changed -> PwScene(if (changed) "abcdefgh" else "abc") },
     "pw-strong" to ReferenceScenes.Scene(alignTop = true) { changed -> PwScene(if (changed) "Abcdefgh12!x" else "Abcdefgh") },
     "pw-clear" to ReferenceScenes.Scene(alignTop = true) { changed -> PwScene(if (changed) "" else "Abcdefgh12!x") },
