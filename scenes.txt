@@ -142,3 +142,7 @@ page calendar 760 440
 scene cal-pick 400 420 press 247 320
 scene cal-next 400 420 press 354 48
 scene cal-month 400 420
+page datepicker 520 360
+scene dp-open 400 520 press 100 73
+scene dp-pick 400 520 press 225 341
+scene dp-change 400 120

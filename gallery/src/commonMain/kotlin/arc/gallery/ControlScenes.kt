@@ -24,6 +24,7 @@ import arc.compose.components.ArcBillingPrice
 import arc.compose.components.ArcBillingSize
 import arc.compose.components.ArcBillingToggle
 import arc.compose.components.ArcTab
+import arc.compose.components.ArcDatePicker
 import arc.compose.components.ArcCalendar
 import arc.compose.components.weekday
 import kotlinx.datetime.LocalDate
@@ -480,7 +481,29 @@ fun CalendarPage() {
 @Composable
 private fun CalPick() { var v by remember { mutableStateOf(LocalDate(2025, 3, 12)) }; ArcCalendar(Modifier.width(328.dp), value = v, onChange = { v = it }) }
 
+@Composable
+fun DatePickerPage() {
+    var a by remember { mutableStateOf<LocalDate?>(LocalDate(2025, 3, 12)) }
+    var b by remember { mutableStateOf<LocalDate?>(null) }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(ArcTheme.colors.background).padding(24.dp)) {
+        Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            ArcDatePicker("Due date", value = a, onChange = { a = it })
+            ArcDatePicker("Start date", value = b, onChange = { b = it }, description = "When the project kicks off.")
+            ArcDatePicker("Locked", value = LocalDate(2025, 1, 6), disabled = true)
+        }
+    }
+}
+
+@Composable
+private fun DpPick(open: Boolean) {
+    var v by remember { mutableStateOf<LocalDate?>(LocalDate(2025, 3, 12)) }
+    androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcDatePicker("Due date", Modifier.width(320.dp), value = v, onChange = { v = it }, defaultOpen = open) }
+}
+
 val ControlScenes: Map<String, ReferenceScenes.Scene> = mapOf(
+    "dp-open" to ReferenceScenes.Scene(alignTop = true) { DpPick(false) },
+    "dp-pick" to ReferenceScenes.Scene(alignTop = true) { DpPick(true) },
+    "dp-change" to ReferenceScenes.Scene(alignTop = true) { changed -> androidx.compose.foundation.layout.Box(Modifier.padding(24.dp)) { ArcDatePicker("Due date", Modifier.width(320.dp), value = if (changed) LocalDate(2025, 4, 3) else LocalDate(2025, 3, 12), onChange = {}) } },
     "cal-pick" to ReferenceScenes.Scene { CalPick() },
     "cal-next" to ReferenceScenes.Scene { CalPick() },
     "cal-month" to ReferenceScenes.Scene { changed -> ArcCalendar(Modifier.width(328.dp), value = LocalDate(2025, 3, 12), month = if (changed) LocalDate(2025, 4, 1) else LocalDate(2025, 3, 1), onChange = {}) },

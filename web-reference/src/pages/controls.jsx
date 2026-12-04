@@ -30,6 +30,7 @@ import { Minus as MinusIcon, Plus as PlusIcon2 } from "lucide-react";
 import { RulerSlider } from "@/registry/components/ruler-slider/ruler-slider";
 import { RangeHistogramSlider } from "@/registry/components/range-histogram-slider/range-histogram-slider";
 import { Calendar } from "@/registry/components/calendar/calendar";
+import { DatePicker } from "@/registry/components/date-picker/date-picker";
 import { CopyButton } from "@/registry/components/copy-button/copy-button";
 
 const tabList = [["overview", "Overview"], ["analytics", "Analytics"], ["reports", "Reports"], ["notifications", "Notifications"], ["settings", "Settings"]];
@@ -334,8 +335,26 @@ function Calendars() {
 }
 function CalPick() { const [v, setV] = useState(new Date(2025, 2, 12)); return <div style={{ width: 328, "--focus-outline": "transparent" }}><Calendar value={v} onChange={setV} /></div>; }
 
-export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars };
+function DatePickers() {
+  const [a, setA] = useState(new Date(2025, 2, 12)), [b, setB] = useState(undefined);
+  return <div className="page" style={{ gap: 24, width: 368 }}>
+    <DatePicker label="Due date" value={a} onChange={setA} />
+    <DatePicker label="Start date" value={b} onChange={setB} description="When the project kicks off." />
+    <DatePicker label="Locked" value={new Date(2025, 0, 6)} disabled />
+  </div>;
+}
+function DpOpen({ children }) {
+  const ref = useRefMs(null);
+  useEffectMs(() => { const b = ref.current?.querySelector("button[aria-haspopup]"); b?.click(); if (b) b.style.setProperty("outline", "none", "important"); }, []);
+  return <div ref={ref} style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}>{children}</div>;
+}
+function DpPick({ open }) { const [v, setV] = useState(new Date(2025, 2, 12)); const p = <div style={{ width: 320 }}><DatePicker label="Due date" value={v} onChange={setV} /></div>; return open ? <DpOpen>{p}</DpOpen> : <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex", "--focus-outline": "transparent" }}>{p}</div>; }
+
+export const pages = { controls: Controls, stepper: Steps, slider: Sliders, rating: Ratings, chips: Chips, number: Numbers, themeswitch: ThemeSwitches, otp: Otps, hold: Holds, action: Actions, swap: Swaps, iconmorph: IconMorphs, buttongroup: ButtonGroups, confirm: Confirms, morphselect: MorphSelects, expandingsearch: ExpandingSearches, expandingbuttongroup: ExpandingButtonGroups, floatingbuttongroup: FloatingButtonGroups, elasticslider: ElasticSliders, rulerslider: RulerSliders, rangehistogram: RangeHistograms, calendar: Calendars, datepicker: DatePickers };
 export const scenes = {
+  "dp-open": () => <DpPick />,
+  "dp-pick": () => <DpPick open />,
+  "dp-change": ({ changed }) => <div style={{ alignSelf: "start", justifySelf: "start", padding: 24, display: "flex" }}><div style={{ width: 320 }}><DatePicker label="Due date" value={changed ? new Date(2025, 3, 3) : new Date(2025, 2, 12)} onChange={() => {}} /></div></div>,
   "cal-pick": () => <CalPick />,
   "cal-next": () => <CalPick />,
   "cal-month": ({ changed }) => <div style={{ width: 328 }}><Calendar value={new Date(2025, 2, 12)} month={changed ? new Date(2025, 3, 1) : new Date(2025, 2, 1)} onChange={() => {}} /></div>,
