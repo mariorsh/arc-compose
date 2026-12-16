@@ -130,6 +130,22 @@ fun ArcDropdownMenu(label: String, items: List<ArcMenuItem>, modifier: Modifier 
     MenuPanel(open, { open = it }, anchor, items, reduced)
 }
 
+/**
+ * Dropdown panel anchored to a trigger the caller draws. Put [anchor]'s modifier on the trigger and toggle [open] from it.
+ * The panel opens and closes with the same presence motion as [ArcDropdownMenu]'s own trigger, flips to stay on screen,
+ * and closes on an outside press (the trigger itself excluded, so its own toggle wins) or when an item is chosen.
+ */
+@Composable
+fun ArcDropdownMenu(
+    open: Boolean,
+    onOpenChange: (Boolean) -> Unit,
+    anchor: AnchorState,
+    items: List<ArcMenuItem>,
+    sideOffset: androidx.compose.ui.unit.Dp = 6.dp,
+    align: ArcAlign = ArcAlign.End,
+    minWidth: androidx.compose.ui.unit.Dp = 192.dp,
+) = MenuPanel(open, onOpenChange, anchor, items, ArcTheme.reducedMotion, sideOffset, align, minWidth = minWidth)
+
 @Composable
 internal fun MenuPanel(open: Boolean, setOpen: (Boolean) -> Unit, anchor: AnchorState, items: List<ArcMenuItem>, reduced: Boolean, sideOffset: androidx.compose.ui.unit.Dp = 6.dp,
     align: ArcAlign = ArcAlign.End, alignShift: androidx.compose.ui.unit.Dp = 0.dp, minWidth: androidx.compose.ui.unit.Dp = 192.dp) {
