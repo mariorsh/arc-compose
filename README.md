@@ -17,7 +17,7 @@ Componentes portados (de 121), cada uno comparado frame a frame con el original 
 | 4 · Controles (en curso) | Tabs, ToggleGroup (single / multiple), BillingToggle + BillingPrice, CopyButton, Stepper, Slider (simple y rango), Rating, ChipGroup, NumberField, ThemeSwitch, OtpInput, HoldToConfirm, ActionButton, ActionSwap, IconMorph, ButtonGroup, ConfirmMorph, MorphSelect, ExpandingSearch, ExpandingButtonGroup, FloatingButtonGroup, ElasticSlider, RulerSlider, RangeHistogramSlider, Calendar, DatePicker, DateRangePicker, TimePicker, TagInput, MultiSelect, Combobox, MoneyInput, PhoneInput, ScrubInput, MentionInput, ColorPicker, ShortcutRecorder, InlineEdit, PasswordStrength, RadioCards |
 
 Base compartida: tokens de color (OKLCH/OKLab exactos), sombras, radios, tipografía (Geist + Inter), tokens de movimiento
-(springs con la fórmula de Motion), 114 iconos Lucide generados desde `lucide-react`, y helpers de presencia
+(springs con la fórmula de Motion), 128 iconos Lucide generados desde `lucide-react`, y helpers de presencia
 (`presence`, `PopSwap`, `textSwap`, `iconSwap`, `delayed`, `springWidth`, `rememberPressScale`).
 
 ## Estructura
@@ -30,6 +30,25 @@ tools/          compare.py: hojas lado a lado web vs Compose y puntuación de di
 docs/comparison capturas de la última comparación (izquierda web, derecha Compose)
 ```
 
+## Instalación
+
+La librería se publica como artefacto Maven `io.github.mariorsh:arc:0.1.0` (Gradle Module Metadata; Android resuelve
+`arc-android`, escritorio `arc-desktop`). Por ahora se instala en el repositorio Maven local:
+
+```bash
+./gradlew :arc:publishToMavenLocal      # necesita Android SDK para incluir arc-android
+```
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement { repositories { mavenLocal(); google(); mavenCentral() } }
+
+// build.gradle.kts del módulo
+dependencies { implementation("io.github.mariorsh:arc:0.1.0") }
+```
+
+Las publicaciones de iOS solo se generan en macOS; en Linux y Windows `kotlin.native.ignoreDisabledTargets=true` las omite.
+
 ## Uso
 
 ```kotlin
@@ -39,6 +58,26 @@ ArcTheme(dark = false, accent = ArcAccent.Violet) {
     ArcSegmentedControl(options, value, onValueChange = { value = it })
 }
 ```
+
+Menú desplegable desde un disparador propio (un botón de icono, por ejemplo): pon `anchor.modifier` en el disparador y
+alterna `open` desde él. El panel se coloca con volteo y se cierra al pulsar fuera o al elegir un ítem.
+
+```kotlin
+var open by remember { mutableStateOf(false) }
+val anchor = rememberAnchor()
+Box(anchor.modifier.size(44.dp).clickable { open = !open }, contentAlignment = Alignment.Center) {
+    ArcIconView(ArcIcon.EllipsisVertical, size = 20.dp)
+}
+ArcDropdownMenu(open, { open = it }, anchor, listOf(
+    ArcMenuItem("Cambiar título", icon = ArcIcon.Pencil),
+    ArcMenuItem("Eliminar chat", icon = ArcIcon.Trash2, destructive = true, separatorBefore = true),
+), align = ArcAlign.End, minWidth = 232.dp)
+```
+
+Iconos añadidos en 0.1.0: `Mic`, `Keyboard`, `Volume2`, `Pin`, `PinOff`, `AudioLines`, `WifiOff`, `Cpu`, `ListChecks`,
+`Reply`, `Lock`, `EllipsisVertical`, `SquarePen`. `ArcIcons.kt` se genera con
+`node tools/gen-icons.mjs web-reference/arc-src arc/src/commonMain/kotlin/arc/compose/theme/ArcIcons.kt`; para añadir
+un icono, súmalo a la lista de extras del script.
 
 ## Comandos
 
