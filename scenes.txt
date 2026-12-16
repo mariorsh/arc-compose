@@ -236,3 +236,6 @@ scene rc-back 430 320
 scene rc-first 430 320
 scene rc-list 430 280
 scene rc-press 430 280 press 200 131
+page chapa-icons 600 190
+page chapa-menu-open 420 260
+scene chapa-menu 420 260 press 382 38
